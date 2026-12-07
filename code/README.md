@@ -9,7 +9,7 @@ LEAF's files (github.com/arianna-cox/LEAF_transformer) are not in this repositor
 | File | What it is |
 |---|---|
 | `binleaf.py` | The BitLinear table layers (ours). Argument `binary`: `'none'` = ordinary weights, `'sign'` = BitLinear without β (sign(w)), `'sign_beta'` = BitLinear with β (β·sign(w), one trained β per tiny network per layer). |
-| `leaf_bitlinear.patch` | Patch for LEAF commit `221a55b`, used by every run of the study (ordinary weights too): four model names in `jsc150/model.py`, a `--seed` option, and two fixes to the release (`run_train.py` passed `hidden_dim == 8` and `projection_dim == 4`, i.e. booleans, as sizes; `run_test.py` imported a name that `model.py` does not have). |
+| `leaf_bitlinear.patch` | Patch for LEAF commit `221a55b`. Used by every run of the study, ordinary weights too: a `--seed` option and two fixes to the release. Used by the BitLinear and floor runs only: four model names in `jsc150/model.py`. The two fixes: `run_train.py` passed `hidden_dim == 8` and `projection_dim == 4`, i.e. booleans, as sizes; `run_test.py` imported a name that `model.py` does not have. |
 | `setup_leaf.sh` | Clones LEAF at that commit, copies `binleaf.py` into `jsc150/`, applies the patch. |
 | `tools/eval_val.py` | Checkpoint scorer: validation accuracy of every saved checkpoint, counted jet by jet. Never opens the test file. |
 | `tools/attention_test.py` | Attention test: is the attention output identical for all validation jets, and does shuffling it between jets change any prediction. |

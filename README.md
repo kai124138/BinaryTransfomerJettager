@@ -18,7 +18,7 @@ This repository holds the code, result data, figures and slides of a study that 
 
 - **Task:** jet tagging on the hls4ml LHC jet dataset (5 classes; 3 features per particle: pT, η, φ), with the first 32 or 64 particles of each jet, which the dataset orders by pT.
 - **Training:** LEAF's released code and recipe. The changes are the weights, a `--seed` option, and two fixes to the release that every run here uses ([`code/README.md`](code/README.md)). Within one kind of weights the runs differ in the random seed and in the GPU model they ran on ([`data/runs.csv`](data/runs.csv)).
-- **FPGA designs:** for each run, its most accurate checkpoint and its most accurate one under 40k estimated LUTs were converted with alkaid and built with Vivado 2023.2 for an XCU250.
+- **FPGA designs:** for each run, its most accurate checkpoint and its most accurate one under 40k estimated LUTs were converted with alkaid and built with Vivado 2023.2 for an XCU250, with a 1 ns clock requested. Built designs use alkaid's latency cutoff 4; the LUT estimates use cutoff 2.
 - **Accuracy:** validation accuracy (62,000 jets) is used to pick checkpoints. Test accuracy (260,000 jets) is the bit-exact emulation of the built design.
 - **Collapsed attention:** at some checkpoints the attention block gives the same output for every jet, so it carries no information about the jet. A run is called collapsed if this holds at its last saved checkpoint.
 
