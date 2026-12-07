@@ -3,7 +3,7 @@
 its expected value.
 
 Each line of output is one claim: PASS or FAIL, a one-line description, and the recomputed value. The script exits
-with a non-zero code if any line fails. It also checks that analysis/tables.md and the tables in README.md are up to date.
+with a non-zero code if any line fails. It also checks that analysis/tables.md and the accuracy table in README.md are up to date.
 
 usage:  python analysis/check_results.py
 Standard library only.
@@ -305,7 +305,7 @@ expect('the same zero-width inputs in the saturation mode of this study change n
 title('Files')
 check('analysis/tables.md is up to date (python analysis/make_tables.py --write)',
       T.OUTPUT.exists() and T.OUTPUT.read_text(encoding='utf-8') == T.build())
-check('README.md shows the same tables as analysis/tables.md',
+check('README.md shows the same accuracy table as analysis/tables.md',
       T.README.read_text(encoding='utf-8') == T.readme_with_tables(T.build()))
 
 print(f'\n{sum(results)} of {len(results)} checks pass' + ('' if all(results) else f'; {len(results) - sum(results)} FAIL'))

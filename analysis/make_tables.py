@@ -7,7 +7,7 @@
   SCRAMJet's floor        collapsed runs with and without the floor on the attention activations
 
 usage:  python analysis/make_tables.py            print the tables
-        python analysis/make_tables.py --write    also write them to analysis/tables.md and into the top-level README.md
+        python analysis/make_tables.py --write    also write them to analysis/tables.md, and the accuracy table into README.md
 Standard library only.
 """
 import re
@@ -20,7 +20,7 @@ import common as C  # noqa: E402
 
 OUTPUT = Path(__file__).resolve().parent / 'tables.md'
 README = Path(__file__).resolve().parent.parent / 'README.md'
-START, END = '<!-- tables:start -->', '<!-- tables:end -->'   # the tables sit between these two lines of README.md
+START, END = '<!-- tables:start -->', '<!-- tables:end -->'   # the accuracy table sits between these two lines of README.md
 
 
 def mean_std(values, digits=2):
@@ -154,13 +154,14 @@ def build():
 
 
 def readme_with_tables(text):
-    """The text of the top-level README.md with the four tables of `text` (the text of tables.md) between its two
-    marker lines, one heading level down."""
+    """The text of the top-level README.md with the accuracy table of `text` (the text of tables.md) between its two
+    marker lines."""
     readme = README.read_text(encoding='utf-8')
     head, rest = readme.split(START)
     tail = rest.split(END)[1]
-    tables = re.sub(r'(?m)^## ', '### ', text[text.index('## Runs and FPGA designs'):])
-    return f'{head}{START}\n{tables}{END}{tail}'
+    section = text[text.index('## Accuracy'):text.index('## AUC')]
+    table = '\n'.join(line for line in section.splitlines() if line.startswith('|'))
+    return f'{head}{START}\n{table}\n{END}{tail}'
 
 
 def main():
@@ -170,7 +171,7 @@ def main():
     if sys.argv[1:] == ['--write']:
         OUTPUT.write_text(text, encoding='utf-8')
         README.write_text(readme_with_tables(text), encoding='utf-8')
-        print(f'\nwritten: analysis/{OUTPUT.name} and the tables in {README.name}', file=sys.stderr)
+        print(f'\nwritten: analysis/{OUTPUT.name} and the accuracy table in {README.name}', file=sys.stderr)
 
 
 if __name__ == '__main__':
