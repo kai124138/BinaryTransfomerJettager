@@ -1,0 +1,174 @@
+--- a/jsc150/model.py
++++ b/jsc150/model.py
+@@ -1,3 +1,5 @@
++import contextlib
++
+ import keras
+ from hgq.config import LayerConfigScope, QuantizerConfig, QuantizerConfigScope
+ from hgq.constraints import Min, MinMax
+@@ -10,6 +12,8 @@
+ )
+ from hgq.regularizers import MonoL1
+ 
++from binleaf import QDenseTB, QMultiHeadAttentionTB  # BitLinear table layers; the import registers them for .keras loading
++
+ if keras.backend.backend() == 'jax':
+     import jax
+ 
+@@ -75,6 +79,79 @@
+         return model
+ 
+ 
++def _get_LEAF_transformer_variant(n_constituents, pt_eta_phi, hidden_dim, uq1, binary, floor=False):
++    """get_LEAF_transformer (above) with ONLY these changes:
++    binary='sign'/'sign_beta': every table layer (embedding, attention query/key/value/output, both feed-forward tables,
++        both head tables) is binleaf's QDenseTB / QMultiHeadAttentionTB, whose tiny-network kernels are BitLinear
++        (arXiv 2310.11453): sign(w) for 'sign', beta * sign(w) for 'sign_beta'. Layer classes stay HGQ2's when
++        binary='none'.
++    floor=True: the lower bound SCRAMJet (arXiv 2611.00086) puts on its attention activations, around the attention
++        layer only: every datalane quantizer created by the attention layer gets fc=MinMax(1, 24), i.e. at least
++        1 fraction bit (HGQ2's default is MinMax(-24, 24); the upper limit is unchanged). SCRAMJet's other bound,
++        integer bits >= 0, is already this recipe's datalane bound (get_model scope1: ic=MinMax(0, 12)).
++    Same scopes, layer order, widths, batch norm and arguments as get_LEAF_transformer."""
++    n = 3 if pt_eta_phi else 16
++    homogeneous_axis = (0,) if not uq1 else (0, 1)
++    h = 1
++    d = hidden_dim
++    bn_mom = 0.75
++
++    def table(n_out, **kw):
++        if binary == 'none':
++            return QDenseT(n_out, **kw)
++        return QDenseTB(n_out, binary=binary, **kw)
++
++    def attention(*a, **kw):
++        if binary == 'none':
++            return QMultiHeadAttentionT(*a, **kw)
++        return QMultiHeadAttentionTB(*a, binary=binary, **kw)
++
++    with (
++        QuantizerConfigScope(place='all', overflow_mode='SAT_SYM', br=None, fr=None),
++        QuantizerConfigScope(place=('weight', 'bias'), overflow_mode='SAT_SYM', b0=8, f0=7),
++        QuantizerConfigScope(place='datalane', overflow_mode='SAT_SYM', homogeneous_axis=homogeneous_axis, f0=8),
++        QuantizerConfigScope(place='table', overflow_mode='SAT_SYM', homogeneous_axis=homogeneous_axis, bc=Min(0)),
++    ):
++        inp = keras.layers.Input((n_constituents, n))
++        x = table(d, batch_norm=True, bn_momentum=bn_mom)(inp)
++        floor_scope = QuantizerConfigScope(place='datalane', fc=MinMax(1, 24)) if floor else contextlib.nullcontext()
++        with QuantizerConfigScope(place='table', overflow_mode='SAT_SYM', homogeneous_axis=homogeneous_axis, bc=Min(0)), floor_scope:
++            xa = attention(h, d, dropout=0.0)(x, x)
++
++        xa = xf = QAdd()([x, xa])
++        xf = table(d, batch_norm=True, bn_momentum=bn_mom)(xf)
++        xf = table(d, batch_norm=True, bn_momentum=bn_mom)(xf)
++        x = QAdd()([xa, xf])
++
++        out = QGlobalAveragePooling1D()(x)
++        out = table(d, batch_norm=True, bn_momentum=bn_mom)(out)
++        out = table(5, batch_norm=False)(out)
++        model = keras.models.Model(inp, out)
++        return model
++
++
++def get_LEAF_transformer_bitlinear(n_constituents, pt_eta_phi, hidden_dim=8, uq1: bool = False):
++    """BitLinear without beta: tiny-network kernels are sign(w) in the forward pass (straight-through gradient, stored
++    kernels in [-1, 1])."""
++    return _get_LEAF_transformer_variant(n_constituents, pt_eta_phi, hidden_dim, uq1, binary='sign')
++
++
++def get_LEAF_transformer_bitlinear_beta(n_constituents, pt_eta_phi, hidden_dim=8, uq1: bool = False):
++    """BitLinear with beta: as above, times one trained positive beta per tiny network per layer (kernel in the forward
++    pass = beta * sign(w))."""
++    return _get_LEAF_transformer_variant(n_constituents, pt_eta_phi, hidden_dim, uq1, binary='sign_beta')
++
++
++def get_LEAF_transformer_floor(n_constituents, pt_eta_phi, hidden_dim=8, uq1: bool = False):
++    """Ordinary weights (HGQ2's own layers, as LEAF_transformer) with at least 1 fraction bit on the attention activations."""
++    return _get_LEAF_transformer_variant(n_constituents, pt_eta_phi, hidden_dim, uq1, binary='none', floor=True)
++
++
++def get_LEAF_transformer_bitlinear_floor(n_constituents, pt_eta_phi, hidden_dim=8, uq1: bool = False):
++    """BitLinear without beta with at least 1 fraction bit on the attention activations."""
++    return _get_LEAF_transformer_variant(n_constituents, pt_eta_phi, hidden_dim, uq1, binary='sign', floor=True)
++
++
+ def get_model(model_class, bw_k: int, bw_a: int, l1_reg: float, n_constituents: int, pt_eta_phi: bool, hidden_dim: int, projection_dim: int):
+     scope0 = QuantizerConfigScope(
+         default_q_type='kbi',
+@@ -104,6 +181,14 @@
+                 model = get_LEAF_linformer(n_constituents, pt_eta_phi, hidden_dim, projection_dim)
+             case 'LEAF_linformer_uq1': # Uniform quantization on ax1 (particle ax)
+                 model = get_LEAF_linformer(n_constituents, pt_eta_phi, hidden_dim, projection_dim, uq1=True)
++            case 'LEAF_transformer_bitlinear':  # BitLinear without beta
++                model = get_LEAF_transformer_bitlinear(n_constituents, pt_eta_phi, hidden_dim)
++            case 'LEAF_transformer_bitlinear_beta':  # BitLinear with beta
++                model = get_LEAF_transformer_bitlinear_beta(n_constituents, pt_eta_phi, hidden_dim)
++            case 'LEAF_transformer_floor':  # ordinary weights, >= 1 fraction bit on the attention activations
++                model = get_LEAF_transformer_floor(n_constituents, pt_eta_phi, hidden_dim)
++            case 'LEAF_transformer_bitlinear_floor':
++                model = get_LEAF_transformer_bitlinear_floor(n_constituents, pt_eta_phi, hidden_dim)
+             case _:
+                 raise ValueError(f'Unknown model class: {model_class}')
+ 
+--- a/jsc150/run_train.py
++++ b/jsc150/run_train.py
+@@ -49,6 +49,10 @@
+         'LEAF_transformer_uq1',
+         'LEAF_linformer',
+         'LEAF_linformer_uq1',
++        'LEAF_transformer_bitlinear',  # BitLinear without beta
++        'LEAF_transformer_bitlinear_beta',  # BitLinear with beta
++        'LEAF_transformer_floor',  # ordinary weights, >= 1 fraction bit on the attention activations
++        'LEAF_transformer_bitlinear_floor',
+     ]
+     parser.add_argument('--model', '-m', type=str, choices=_models, default='LEAF_transformer', help='Model type to use')
+     parser.add_argument('--n-features', '-f', type=int, default=3, choices=[16, 3], help='Number of input features per constituent (input particle)')
+@@ -56,14 +60,22 @@
+     parser.add_argument('--projection_dim', '-k', type=int, default=4, help='Dimension of projection of key and value matrices in linformer attention')
+     parser.add_argument('--batch-size', '-bsz', type=int, default=2790, help='Batch size for training')
+     parser.add_argument('--learning-rate', '-lr', type=float, default=3e-3, help='Initial learning rate')
++    parser.add_argument('--seed', type=int, default=None,
++                        help='If given: same train/val split as seed 42, then python/numpy seeded with '
++                             'SEED before the model is built, so starting weights (Keras draws them from python random) and '
++                             'batch order (hgq Dataset uses python random) vary. Not given: exactly LEAF\'s seed-42 behaviour.')
+     args = parser.parse_args()
+ 
+     (X_train, y_train), (X_val, y_val), (X_test, y_test) = get_data(args.input, args.n_constituents, args.n_features == 3)
++    if args.seed is not None:
++        random.seed(args.seed)
++        np.random.seed(args.seed)
++        print(f'seed {args.seed}: val split as seed 42, model init and batch order from seed {args.seed}', flush=True)
+ 
+     dataset_train = Dataset(X_train, y_train, args.batch_size, 'gpu:0', shuffle=True)
+     dataset_val = Dataset(X_val, y_val, 2790, 'gpu:0')
+ 
+-    model = get_model(args.model, 7, 7, 1e-8, args.n_constituents, args.n_features == 3, args.hidden_dim == 8, args.projection_dim == 4)
++    model = get_model(args.model, 7, 7, 1e-8, args.n_constituents, args.n_features == 3, args.hidden_dim, args.projection_dim)
+     model.summary()
+ 
+     pbar = PBar(
+--- a/jsc150/run_test.py
++++ b/jsc150/run_test.py
+@@ -13,7 +13,7 @@
+ import numpy as np
+ from alkaid.trace import HWConfig
+ from data import get_data
+-from model import SameDim0
++import model  # noqa: F401  (kept: the release imported model.py here, which sets TF32 matmul precision)
+ from test_utils import convert_and_test, trace_and_save
+ from tqdm import tqdm
+ 
+@@ -29,11 +29,11 @@
+     out_path.mkdir(parents=True, exist_ok=True)
+ 
+     if not (out_path / 'model.keras').exists():
+-        model: keras.Model = keras.models.load_model(model_path, compile=False, custom_objects={'SameDim0': SameDim0})  # type: ignore
++        model: keras.Model = keras.models.load_model(model_path, compile=False)  # type: ignore
+         trace_and_save(model, out_path / 'model.keras', X_train, X_val, verbose=args.verbose, no_growth=args.no_growth)
+     else:
+         model: keras.Model = keras.models.load_model(
+-            out_path / 'model.keras', compile=False, custom_objects={'SameDim0': SameDim0}
++            out_path / 'model.keras', compile=False
+         )  # type: ignore
+ 
+     convert_and_test(

@@ -1,0 +1,192 @@
+% Beamer source of slides.pdf (built-in theme: Madrid). Compile from this folder with: tectonic -X compile slides.tex
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\usebeamerfont{page number in head/foot}\usebeamercolor[fg]{structure}\insertframenumber/\inserttotalframenumber\hspace*{1em}\vspace*{1ex}}
+\setbeamertemplate{title page}{\vbox{}\vfill\begingroup\centering\begin{beamercolorbox}[sep=8pt,center,rounded=true,shadow=true]{title}\usebeamerfont{title}\inserttitle\par\ifx\insertsubtitle\empty\else\vskip0.25em{\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}\fi\end{beamercolorbox}\endgroup\vfill}
+\usepackage{booktabs,graphicx,array}
+\title{Kai's Updates}
+\subtitle{Week 10}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\begin{frame}[t]{What we found}
+\small
+\par\smallskip \textbf{With BitLinear, LEAF is less accurate at 32 and 64 particles: every BitLinear FPGA design is less accurate than every ordinary-weight design with at least as many routed LUTs, and than every one with at least as much latency.}\par\smallskip
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \textbf{Weights:} ordinary = LEAF's weights as released; BitLinear with $\beta$ = $\beta$$\cdot$sign(w) with a trained scale $\beta$ (not the HGQ size-penalty $\beta$); BitLinear without $\beta$ = sign(w)
+\item \textbf{Accuracy:} with $\beta$ 0.8--0.9 points lower, without $\beta$ 5.8--6.8 points lower (validation and test, slide~6)
+\item \textbf{Small designs:} at the smallest sizes the comparison rests on one ordinary-weight run per particle count whose attention collapsed (slide~10)
+\item \textbf{Attention collapsed} (same attention output for every jet) at the run's last saved checkpoint (32 / 64 particles): without $\beta$ 9 of 9 / 3 of 3; with $\beta$ 5 of 30 / 5 of 6; ordinary 1 of 39 / 1 of 6
+\item \textbf{64 particles:} ordinary and with $\beta$ trained on different GPU models
+\item \textbf{SCRAMJet:} their floor on the attention activations (at least 1 fraction bit) did not prevent the collapse without $\beta$ (6 of 6 runs at 32 particles, slide~12); their 1-bit minimum on the attention tables' outputs was not tested
+\end{itemize}
+\note{Accuracy uses each run's most accurate saved checkpoint (chosen on validation, any size); test = the FPGA design built from it. With beta vs ordinary: 78.43 vs 79.33 \% (validation) and 78.13 vs 78.94 \% (test) at 32 particles; 80.22 vs 81.13 \% and 80.03 vs 80.83 \% at 64. For 4 collapsed runs at 32 particles and 2 at 64 that checkpoint is from before attention collapsed. Size, counted the other way round: 32 of 39 with-beta designs at 32 particles and 7 of 8 at 64 have an ordinary design that is the same size or smaller, and all are below the best of those (31 and 6 even below the least accurate). Without the collapsed ordinary run, only 28 of 39 and 2 of 8 have one (all still below). Below 38,350 routed LUTs at 32 particles no ordinary design was built, and below about 36k estimated LUTs no ordinary checkpoint exists at the standard size penalty. Another model, not compared here: LEAF built without attention at an 8x size penalty (seeds 1-3) reached 77.79-78.25 \% test at 17k-33k routed LUTs; its BitLinear-with-beta version was 1.1-1.3 points lower. With beta vs ordinary, 5 of 30 vs 1 of 39 collapsed runs is too few runs to call a difference. The GPU difference at 64 particles (ordinary on A100-SXM4, with beta on A100-PCIe) applies to every 64-particle comparison.}
+\end{frame}
+
+\begin{frame}[t]{What we discussed last time}
+\small
+\begin{itemize}
+\item Planned at the last update: BitLinear LEAF at 64 particles
+\item[] In addition:
+\item More runs at 32 particles (3--9 runs per setting were too few to test collapse rates)
+\item BitLinear without $\beta$ at 64 particles (3 runs, new this week)
+\item FPGA builds of the 32-particle runs, AUC, and SCRAMJet's floor on the attention activations tested in our recipe
+\end{itemize}
+\end{frame}
+
+\begin{frame}[t]{Runs}
+\small
+\smallskip
+{\footnotesize\renewcommand{\arraystretch}{1.1}\centering
+\begin{tabular}{@{}clcl@{}}
+\toprule
+\textbf{Particles} & \textbf{Weights} & \textbf{Runs} & \textbf{FPGA designs built (up to 2 per run, slide~5)} \\
+\midrule
+32 & Ordinary & 39 & 41 of 41 \\
+32 & BitLinear with $\beta$ & 30 & 39 of 39 \\
+32 & BitLinear without $\beta$ & 9 & 10 of 11 (one design crashes Vivado) \\
+64 & Ordinary & 6 & 7 of 7 \\
+64 & BitLinear with $\beta$ & 6 & 8 of 8 \\
+64 & BitLinear without $\beta$ & 3 & 5 of 5 \\
+\bottomrule
+\end{tabular}\par}
+\end{frame}
+
+\begin{frame}[t]{Setup}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \textbf{Model and training:} LEAF's released code, unchanged apart from the weights (batch 2,790, LEAF's default EBOPs size penalty); within each kind of weights only the random \textbf{seed} differs
+\item \textbf{GPUs:} the same GPU pool for all weight types at 32 particles; at 64, ordinary on A100-SXM4, BitLinear with $\beta$ on A100-PCIe
+\item \textbf{BitLinear:} on the two weight matrices of the small network that defines each lookup table during training
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item with $\beta$: $\beta$$\cdot$sign(w), one trained $\beta$ per weight matrix, initialized at mean{\textbar}w{\textbar}
+\item without $\beta$: sign(w)
+\item no BitNet mean subtraction or activation quantization (LEAF's own activation quantizers unchanged); straight-through gradient
+\end{itemize}
+\item \textbf{Checkpoints:} saved whenever a run reaches a new best validation accuracy for its EBOPs; ``most accurate'' checkpoint and design are chosen on validation
+\item \textbf{Collapsed attention at a checkpoint:} the attention block gives the same output for every jet (checked on all 62k validation jets), so it carries no information about the jet
+\item \textbf{Collapsed run:} attention collapsed at the run's last saved checkpoint
+\item \textbf{FPGA:} per run, its most accurate checkpoint and its most accurate one under 40k LUTs as estimated by alkaid; alkaid $\rightarrow$ Vivado 2023.2, XCU250; test accuracy = bit-exact emulation of the built design. Spread over runs: mean $\pm$ standard deviation
+\end{itemize}
+\end{frame}
+
+\begin{frame}[t]{Accuracy}
+\small
+\begin{itemize}
+\item Each run once, at its most accurate saved checkpoint (validation); test accuracy = emulation of the FPGA design built from it
+\item For 4 collapsed runs at 32 particles and 2 at 64 that checkpoint is from before attention collapsed; 4 of the 5 collapsed with-$\beta$ runs at 64 had collapsed attention at every saved checkpoint
+\end{itemize}
+\smallskip
+{\footnotesize\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4pt}\centering
+\begin{tabular}{@{}clc>{\centering\arraybackslash}p{39.7pt}>{\centering\arraybackslash}p{54.9pt}>{\centering\arraybackslash}p{54.9pt}>{\centering\arraybackslash}p{78.2pt}@{}}
+\toprule
+\textbf{Particles} & \textbf{Weights} & \textbf{Runs} & \textbf{Collapsed runs} & \textbf{Validation accuracy [\%]} & \textbf{Test accuracy [\%]} & \textbf{Of these, scored before the collapse} \\
+\midrule
+32 & Ordinary & 39 & 1 of 39 & 79.33 $\pm$ 0.15 & 78.94 $\pm$ 0.13 & 1 \\
+32 & BitLinear with $\beta$ & 30 & 5 of 30 & 78.43 $\pm$ 0.25 & 78.13 $\pm$ 0.22 & 3 \\
+32 & BitLinear without $\beta$ & 9 & 9 of 9 & 72.52 $\pm$ 0.71 & 72.44 $\pm$ 0.66 & 0 \\
+64 & Ordinary & 6 & 1 of 6 & 81.13 $\pm$ 0.10 & 80.83 $\pm$ 0.11 & 1 \\
+64 & BitLinear with $\beta$ & 6 & 5 of 6 & 80.22 $\pm$ 0.36 & 80.03 $\pm$ 0.30 & 1 \\
+64 & BitLinear without $\beta$ & 3 & 3 of 3 & 75.12 $\pm$ 0.65 & 75.04 $\pm$ 0.59 & 0 \\
+\bottomrule
+\end{tabular}\par}
+\note{Range of the most accurate checkpoint per run (validation): ordinary 78.94-79.58 \% and with beta 77.97-78.88 \% at 32 particles; 80.94-81.25 \% and 79.83-80.90 \% at 64. Collapsed-attention checkpoints of a collapsed run come later and are much smaller (1.8-21 times fewer estimated LUTs), so their lower accuracy does not isolate the effect of the collapse; that comparison was dropped.}
+\end{frame}
+
+\begin{frame}[t]{AUC}
+\small
+\begin{itemize}
+\item Test set, most accurate FPGA design of each run; macro AUC = mean of the five one-vs-rest AUCs on softmax outputs. 29 with-$\beta$ runs at 32 particles: one design left out (slide~13); without $\beta$ at 64 not scored
+\item Raw network outputs (logits, as in SCRAMJet's code) instead of softmax: at 64 particles the means swap order, with $\beta$ 0.8960 vs ordinary 0.8831, and the run-to-run spread is larger than the gap
+\end{itemize}
+\smallskip
+{\footnotesize\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4pt}\centering
+\begin{tabular}{@{}clcc>{\centering\arraybackslash}p{89.4pt}@{}}
+\toprule
+\textbf{Particles} & \textbf{Weights} & \textbf{Runs} & \textbf{Macro AUC} & \textbf{Collapsed runs scored before the collapse} \\
+\midrule
+32 & Ordinary & 39 & 0.9510 $\pm$ 0.0006 & 1 \\
+32 & BitLinear with $\beta$ & 29 & 0.9468 $\pm$ 0.0011 & 3 \\
+32 & BitLinear without $\beta$ & 9 & 0.9165 $\pm$ 0.0049 & 0 \\
+64 & Ordinary & 6 & 0.9577 $\pm$ 0.0004 & 1 \\
+64 & BitLinear with $\beta$ & 6 & 0.9535 $\pm$ 0.0018 & 1 \\
+\bottomrule
+\end{tabular}\par}
+\note{29 of 30 with-beta runs at 32 particles: one design re-scores one test jet differently from its build record and is left out. BitLinear without beta at 64 particles was not scored. Raw outputs spread widely between runs of nearly equal accuracy (ordinary 0.8831 $\pm$ 0.0409, with beta 0.8960 $\pm$ 0.0212 at 64 particles); subtracting each jet's mean output narrows them. Which score to report is open.}
+\end{frame}
+
+\begin{frame}[t]{Attention collapse}
+\small
+\begin{itemize}
+\item \textbf{Runs whose attention collapsed by the last saved checkpoint} (32 / 64 particles): without $\beta$ 9 of 9 / 3 of 3; with $\beta$ 5 of 30 / 5 of 6; ordinary 1 of 39 / 1 of 6
+\item \textbf{64 particles without $\beta$ (new):} attention collapsed in all 37 saved checkpoints of the 3 runs; 4 of the 5 collapsed with-$\beta$ runs at 64 also had collapsed attention at every saved checkpoint
+\item \textbf{Caveats:} at 64 particles ordinary and with $\beta$ trained on different GPU models; with $\beta$ vs ordinary at 32 particles (5 of 30 vs 1 of 39) is too few runs to call a difference
+\end{itemize}
+\note{Collapsed run = attention collapsed at its last saved checkpoint. Checkpoints are saved only when a run reaches a new best validation accuracy for its size, so the last one is between epoch 2,135 and 2,999. Counting the last two saved checkpoints instead (the rule fixed before the runs) gives the same counts in all six groups.}
+\end{frame}
+
+\begin{frame}[t]{Best accuracy at a given size}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Pareto front of validation accuracy vs LUTs estimated by alkaid, for each weight type, all runs pooled
+\item The smallest ordinary checkpoints come from the one ordinary-weight run whose attention collapsed; at 64 particles the fronts meet near 60k--65k LUTs
+\end{itemize}
+\smallskip\centering\includegraphics{fig/beamer-conv-ckpt-fronts.pdf}\par
+\note{Ordinary checkpoints start at 35,978 LUTs (32 particles) and 28,426 (64). At 64 particles with beta reaches 80.48 vs 80.46 \% near 60k-65k LUTs. 5 front checkpoints below 60 \% lie outside the plotted range. Below 35,978 estimated LUTs at 32 particles the best BitLinear-with-beta checkpoint is 78.11 \%, against 78.57 \% for the smallest ordinary checkpoint (collapsed run). With ordinary cut to 30 random runs, its front stays above the with-beta front at 32 particles unless the collapsed run is left out. LUTs here are the compiler's estimate; routed LUTs are 1.03-1.15 times the estimate at 32 particles and 0.99-1.11 at 64.}
+\end{frame}
+
+\begin{frame}[t]{FPGA designs: accuracy vs LUTs}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Every BitLinear design is less accurate than every ordinary-weight design with at least as many LUTs
+\item The smallest ordinary designs come from the one ordinary-weight run whose attention collapsed; published points (yellow) come from other build flows
+\end{itemize}
+\smallskip\centering\includegraphics{fig/beamer-conv-acc-vs-luts.pdf}\par
+\note{Published points: LEAF on XCU250; transformer and JEDI-linear on VU13P. Test accuracy vs routed LUTs of every built design (90 at 32 particles, 20 at 64); dashed line: each weight type's Pareto front. At 64 particles no with-beta design was built between 49k and 186k LUTs. 7 with-beta designs at 32 particles (19,787-36,843 LUTs, 75.31-77.73 \%, 3 with collapsed attention) and 1 at 64 (28,762 LUTs, 79.52 \%) are smaller than any ordinary design. Published points: LEAF 78.8 \% / 62k LUTs / 62 ns at 32 particles and 80.9 \% / 162k / 74 ns at 64 (LEAF paper Table 1: XCU250, alkaid, Vivado 2025.1); transformer 77.0 \% / 141k / 80 ns at 32 particles (listed in LEAF Table 1, taken from the Alkaid paper, built on VU13P); JEDI-linear (LUT) 78.3 \% / 41,594 / 29.9 ns (HGQ-LUT paper Table III: VU13P, da4ml, Vivado 2025.1).}
+\end{frame}
+
+\begin{frame}[t]{FPGA designs: accuracy vs latency}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Every BitLinear design is less accurate than every ordinary-weight design with at least as much latency
+\item Designs with collapsed attention: 28--41 ns; with working attention: 36--156 ns (2 of these 83 under 50 ns)
+\end{itemize}
+\smallskip\centering\includegraphics{fig/beamer-conv-acc-vs-latency.pdf}\par
+\note{Same designs against latency; dashed line: each weight type's Pareto front; yellow: published designs, not rebuilt here. No design met the 1 ns clock request (achieved 3.7-7.5 ns).}
+\end{frame}
+
+\begin{frame}[t]{SCRAMJet compared with our collapse}
+\small
+\begin{itemize}
+\item \textbf{Their virtual channels} (zero-bit channels zeroed on the FPGA but passing signal in training) cannot arise here: our collapsed checkpoints give identical predictions in training and inference mode
+\item \textbf{In our collapsed checkpoints} the quantizers at the query, key and value inputs can only output 0 (244 of 252 such checkpoints; 0 of 906 checkpoints with working attention)
+\item \textbf{Their floor in our recipe} (at least 1 fraction bit on the attention activations; 32 particles, 6 seeds each trained with and without it; their 1-bit minimum on the attention tables' outputs not tested), runs collapsed at the last saved checkpoint:
+\end{itemize}
+\smallskip
+{\footnotesize\renewcommand{\arraystretch}{1.1}\centering
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Weights} & \textbf{Without the floor} & \textbf{With the floor} \\
+\midrule
+BitLinear without $\beta$ & 6 of 6 & 6 of 6 \\
+Ordinary & 0 of 6 & 1 of 6 \\
+\bottomrule
+\end{tabular}\par}
+\note{Mechanism: our attention quantizers use HGQ2's symmetric saturation mode (SAT\_SYM), where zero-bit channels output 0 in training too; the one exception (the softmax table input, in SAT mode, flagged in 97 of 1,158 checkpoints) only gets inputs >= 0, where it also outputs 0. The 8 collapsed checkpoints not covered by the 244: all 7 of one with-beta run at 64 particles and 1 of another run. Floor: at least 1 fraction bit on the attention activations; their recipe also keeps at least 1 bit on the attention table outputs, ours allows 0 there. Positive control: forcing SCRAMJet's situation into a working checkpoint changes 17,878-28,247 of 62,000 predictions between training and inference mode; our collapsed checkpoints change none. With the floor, attention is collapsed in all 69 saved checkpoints of the six BitLinear-without-beta runs; the attention inputs no longer go to zero but the attention tables' outputs are still all zero. Ordinary weights with the floor: validation accuracy within 0.25 points of the same seeds without it. The without-beta seeds 101-103 with the floor are restarts on another node.}
+\end{frame}
+
+\begin{frame}[t]{Status}
+\small
+\begin{itemize}
+\item All runs and FPGA builds are finished: 90 of 91 designs at 32 particles, 15 at 64 particles with ordinary weights and BitLinear with $\beta$, 5 at 64 without $\beta$
+\item Not built: one 32-particle design (BitLinear without $\beta$, seed 109, its most accurate checkpoint under 40k estimated LUTs); Vivado crashes on it in two attempts
+\item Left out of the AUC table: one design whose test result, recomputed for AUC, differs from its build record by one jet
+\item Not done: SCRAMJet's 1-bit minimum on the attention tables' outputs; LUTs of the floor runs; RTL simulation of the designs (test accuracy is the bit-exact emulation)
+\end{itemize}
+\end{frame}
+\end{document}

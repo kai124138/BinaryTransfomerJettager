@@ -1,0 +1,5 @@
+model,particles,test_accuracy_percent,luts,latency_ns,device,flow,source,note
+LEAF,32,78.8,62000,62.0,XCU250,alkaid; Vivado 2025.1; out-of-context; post-route,LEAF paper (arXiv 2610.27078) Table 1,
+JEDI-linear LUT,32,78.3,41594,29.9,VU13P,da4ml; Vivado 2025.1; out-of-context with global retiming,HGQ-LUT paper (arXiv 2604.22293) Table III,JEDI-linear with lookup tables
+Transformer,32,77.0,141000,80.0,VU13P,,LEAF paper (arXiv 2610.27078) Table 1; taken there from the Alkaid paper (arXiv 2610.04808) Table IV,device from the Alkaid paper; the LEAF table names no device for this row
+LEAF,64,80.9,162000,74.0,XCU250,alkaid; Vivado 2025.1; out-of-context; post-route,LEAF paper (arXiv 2610.27078) Table 1,

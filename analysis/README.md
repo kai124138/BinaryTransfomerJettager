@@ -1,0 +1,25 @@
+# Analysis
+
+Three scripts turn the CSV files in `data/` into the figures, the tables and a list of checked claims. They read nothing else. Run them from anywhere:
+
+```
+python analysis/check_results.py        # standard library only
+python analysis/make_tables.py --write  # standard library only
+python analysis/make_figures.py         # needs the packages in requirements.txt
+```
+
+| Script | What it does |
+|---|---|
+| `check_results.py` | Recomputes the numbers of the tables, and each claim it lists, from the CSV files and compares them with the expected values. Prints one `PASS` or `FAIL` line per claim and exits with an error if any line fails. Also checks that `tables.md` and the tables in the top-level `README.md` are up to date. |
+| `make_tables.py` | Prints four tables as GitHub markdown: runs and FPGA designs, accuracy, AUC, SCRAMJet's floor. With `--write` it also writes them to `analysis/tables.md` and into the top-level `README.md`. |
+| `make_figures.py` | Writes the three figures to `figures/` as PNG and PDF (`accuracy_vs_luts`, `accuracy_vs_latency`, `pareto_fronts_checkpoints`) and `figures/figure_values.txt`, which lists the Pareto fronts, the published points and every plotted point. |
+| `common.py` | Reads the CSV files; used by the three scripts. |
+
+Rules the scripts apply:
+
+- A run's most accurate checkpoint is the saved checkpoint with the most correct validation jets (tied checkpoints: the one with fewer estimated LUTs).
+- A run is collapsed if attention is collapsed at its last saved checkpoint.
+- A Pareto front keeps the points that no other point beats with the same or a smaller cost (LUTs or latency).
+- Spread over runs is mean ± standard deviation.
+
+The figures were made with Python 3.12 and the package versions in `requirements.txt`.

@@ -1,0 +1,1159 @@
+particles,weights,seed,epoch,attention_collapsed,qkv_inputs_all_zero,has_virtual_element
+32,ordinary,101,1493,no,no,no
+32,ordinary,101,1973,no,no,no
+32,ordinary,101,2457,no,no,no
+32,ordinary,101,2474,no,no,no
+32,ordinary,101,2494,no,no,no
+32,ordinary,101,2885,no,no,no
+32,ordinary,101,2942,no,no,no
+32,ordinary,101,2965,no,no,no
+32,ordinary,101,2974,no,no,no
+32,ordinary,101,2976,no,no,no
+32,ordinary,101,2980,no,no,no
+32,ordinary,101,2985,no,no,no
+32,ordinary,102,935,no,no,no
+32,ordinary,102,1891,no,no,no
+32,ordinary,102,1903,no,no,no
+32,ordinary,102,1980,no,no,no
+32,ordinary,102,2424,no,no,no
+32,ordinary,102,2480,no,no,no
+32,ordinary,102,2495,no,no,no
+32,ordinary,102,2942,no,no,no
+32,ordinary,102,2986,no,no,no
+32,ordinary,102,2990,no,no,no
+32,ordinary,103,1975,no,no,no
+32,ordinary,103,2478,no,no,no
+32,ordinary,103,2965,no,no,no
+32,ordinary,103,2986,no,no,no
+32,ordinary,104,990,no,no,no
+32,ordinary,104,1477,no,no,no
+32,ordinary,104,1479,no,no,no
+32,ordinary,104,1495,no,no,no
+32,ordinary,104,1977,no,no,no
+32,ordinary,104,1984,no,no,no
+32,ordinary,104,2421,no,no,no
+32,ordinary,104,2428,no,no,no
+32,ordinary,104,2437,no,no,no
+32,ordinary,104,2493,no,no,no
+32,ordinary,104,2498,no,no,no
+32,ordinary,104,2962,no,no,no
+32,ordinary,104,2977,no,no,no
+32,ordinary,104,2982,no,no,no
+32,ordinary,104,2992,no,no,no
+32,ordinary,104,2993,no,no,no
+32,ordinary,105,1484,no,no,no
+32,ordinary,105,2479,no,no,no
+32,ordinary,105,2491,no,no,no
+32,ordinary,105,2495,no,no,no
+32,ordinary,105,2914,no,no,no
+32,ordinary,105,2936,no,no,no
+32,ordinary,105,2959,no,no,no
+32,ordinary,105,2976,no,no,no
+32,ordinary,105,2987,no,no,no
+32,ordinary,105,2989,no,no,no
+32,ordinary,105,2998,no,no,no
+32,ordinary,106,2412,no,no,no
+32,ordinary,106,2476,no,no,no
+32,ordinary,106,2481,no,no,no
+32,ordinary,106,2495,no,no,no
+32,ordinary,106,2912,no,no,no
+32,ordinary,106,2929,no,no,no
+32,ordinary,106,2955,no,no,no
+32,ordinary,106,2975,no,no,no
+32,ordinary,106,2988,no,no,no
+32,ordinary,106,2991,no,no,no
+32,ordinary,106,2995,no,no,no
+32,ordinary,106,2997,no,no,no
+32,ordinary,106,2998,no,no,no
+32,ordinary,107,876,no,no,no
+32,ordinary,107,1444,no,no,no
+32,ordinary,107,2468,no,no,no
+32,ordinary,107,2498,no,no,no
+32,ordinary,107,2937,no,no,no
+32,ordinary,107,2973,no,no,no
+32,ordinary,107,2983,no,no,no
+32,ordinary,107,2991,no,no,no
+32,ordinary,108,1983,no,no,no
+32,ordinary,108,2423,no,no,no
+32,ordinary,108,2434,no,no,no
+32,ordinary,108,2482,no,no,no
+32,ordinary,108,2486,no,no,no
+32,ordinary,108,2487,no,no,no
+32,ordinary,108,2496,no,no,no
+32,ordinary,108,2869,no,no,no
+32,ordinary,108,2876,no,no,no
+32,ordinary,108,2927,no,no,no
+32,ordinary,108,2957,no,no,no
+32,ordinary,108,2981,no,no,no
+32,ordinary,108,2988,no,no,no
+32,ordinary,109,2404,no,no,no
+32,ordinary,109,2432,no,no,no
+32,ordinary,109,2480,no,no,no
+32,ordinary,109,2485,no,no,no
+32,ordinary,109,2980,no,no,no
+32,ordinary,109,2982,no,no,no
+32,ordinary,109,2984,no,no,no
+32,ordinary,109,2993,no,no,no
+32,ordinary,109,2996,no,no,no
+32,ordinary,109,2997,no,no,no
+32,ordinary,110,823,no,no,no
+32,ordinary,110,1394,no,no,no
+32,ordinary,110,1407,no,no,no
+32,ordinary,110,1433,no,no,no
+32,ordinary,110,1453,no,no,no
+32,ordinary,110,1885,no,no,no
+32,ordinary,110,1914,no,no,no
+32,ordinary,110,2466,no,no,no
+32,ordinary,110,2479,no,no,no
+32,ordinary,110,2490,no,no,no
+32,ordinary,110,2496,no,no,no
+32,ordinary,110,2945,no,no,no
+32,ordinary,110,2973,no,no,no
+32,ordinary,110,2990,no,no,no
+32,ordinary,110,2993,no,no,no
+32,ordinary,110,2999,no,no,no
+32,ordinary,111,1951,no,no,no
+32,ordinary,111,1963,no,no,no
+32,ordinary,111,1965,no,no,no
+32,ordinary,111,1968,no,no,no
+32,ordinary,111,1982,no,no,no
+32,ordinary,111,2432,no,no,no
+32,ordinary,111,2956,no,no,no
+32,ordinary,111,2969,no,no,no
+32,ordinary,111,2980,no,no,no
+32,ordinary,111,2983,no,no,no
+32,ordinary,111,2997,no,no,no
+32,ordinary,111,2999,no,no,no
+32,ordinary,112,1947,no,no,no
+32,ordinary,112,2458,no,no,no
+32,ordinary,112,2465,no,no,no
+32,ordinary,112,2475,no,no,no
+32,ordinary,112,2481,no,no,no
+32,ordinary,112,2483,no,no,no
+32,ordinary,112,2966,no,no,no
+32,ordinary,112,2967,no,no,no
+32,ordinary,112,2976,no,no,no
+32,ordinary,112,2984,no,no,no
+32,ordinary,112,2993,no,no,no
+32,ordinary,113,967,no,no,no
+32,ordinary,113,968,no,no,no
+32,ordinary,113,983,no,no,no
+32,ordinary,113,1893,no,no,no
+32,ordinary,113,2788,no,no,no
+32,ordinary,113,2920,no,no,no
+32,ordinary,113,2982,no,no,no
+32,ordinary,113,2983,no,no,no
+32,ordinary,113,2986,no,no,no
+32,ordinary,113,2987,no,no,no
+32,ordinary,114,1993,no,no,no
+32,ordinary,114,2447,no,no,no
+32,ordinary,114,2479,no,no,no
+32,ordinary,114,2941,no,no,no
+32,ordinary,114,2968,no,no,no
+32,ordinary,114,2978,no,no,no
+32,ordinary,114,2986,no,no,no
+32,ordinary,115,2461,no,no,no
+32,ordinary,115,2479,no,no,no
+32,ordinary,115,2941,no,no,no
+32,ordinary,115,2949,no,no,no
+32,ordinary,115,2958,no,no,no
+32,ordinary,115,2959,no,no,no
+32,ordinary,115,2962,no,no,no
+32,ordinary,115,2982,no,no,no
+32,ordinary,115,2986,no,no,no
+32,ordinary,116,1465,no,no,no
+32,ordinary,116,1889,no,no,no
+32,ordinary,116,1896,no,no,no
+32,ordinary,116,1982,no,no,no
+32,ordinary,116,2404,no,no,no
+32,ordinary,116,2491,no,no,no
+32,ordinary,116,2951,no,no,no
+32,ordinary,116,2981,no,no,no
+32,ordinary,116,2983,no,no,no
+32,ordinary,116,2987,no,no,no
+32,ordinary,116,2992,no,no,no
+32,ordinary,116,2993,no,no,no
+32,ordinary,116,2994,no,no,no
+32,ordinary,116,2999,no,no,no
+32,ordinary,117,2941,no,no,no
+32,ordinary,117,2958,no,no,no
+32,ordinary,117,2968,no,no,no
+32,ordinary,117,2978,no,no,no
+32,ordinary,117,2984,no,no,no
+32,ordinary,117,2991,no,no,no
+32,ordinary,118,1931,no,no,no
+32,ordinary,118,1983,no,no,no
+32,ordinary,118,2365,no,no,no
+32,ordinary,118,2479,no,no,no
+32,ordinary,118,2497,no,no,no
+32,ordinary,118,2499,no,no,no
+32,ordinary,118,2948,no,no,no
+32,ordinary,118,2980,no,no,no
+32,ordinary,118,2982,no,no,no
+32,ordinary,118,2985,no,no,no
+32,ordinary,118,2992,no,no,no
+32,ordinary,118,2996,no,no,no
+32,ordinary,119,473,no,no,no
+32,ordinary,119,477,no,no,no
+32,ordinary,119,479,no,no,no
+32,ordinary,119,483,no,no,no
+32,ordinary,119,484,no,no,no
+32,ordinary,119,485,no,no,no
+32,ordinary,119,594,no,no,no
+32,ordinary,119,600,no,no,no
+32,ordinary,119,2896,yes,yes,yes
+32,ordinary,119,2946,yes,yes,yes
+32,ordinary,119,2978,yes,yes,yes
+32,ordinary,119,2997,yes,yes,yes
+32,ordinary,120,885,no,no,no
+32,ordinary,120,1479,no,no,no
+32,ordinary,120,1922,no,no,no
+32,ordinary,120,1987,no,no,no
+32,ordinary,120,1994,no,no,no
+32,ordinary,120,2481,no,no,no
+32,ordinary,120,2950,no,no,no
+32,ordinary,120,2954,no,no,no
+32,ordinary,120,2955,no,no,no
+32,ordinary,120,2964,no,no,no
+32,ordinary,120,2970,no,no,no
+32,ordinary,120,2979,no,no,no
+32,ordinary,120,2980,no,no,no
+32,ordinary,120,2988,no,no,no
+32,ordinary,121,1439,no,no,no
+32,ordinary,121,1986,no,no,no
+32,ordinary,121,2419,no,no,no
+32,ordinary,121,2424,no,no,no
+32,ordinary,121,2461,no,no,no
+32,ordinary,121,2476,no,no,no
+32,ordinary,121,2927,no,no,no
+32,ordinary,121,2955,no,no,no
+32,ordinary,121,2969,no,no,no
+32,ordinary,121,2973,no,no,no
+32,ordinary,121,2982,no,no,no
+32,ordinary,121,2988,no,no,no
+32,ordinary,121,2989,no,no,no
+32,ordinary,121,2998,no,no,no
+32,ordinary,122,1450,no,no,no
+32,ordinary,122,1986,no,no,no
+32,ordinary,122,2379,no,no,no
+32,ordinary,122,2458,no,no,no
+32,ordinary,122,2459,no,no,no
+32,ordinary,122,2464,no,no,no
+32,ordinary,122,2469,no,no,no
+32,ordinary,122,2495,no,no,no
+32,ordinary,122,2497,no,no,no
+32,ordinary,122,2929,no,no,no
+32,ordinary,122,2951,no,no,no
+32,ordinary,122,2991,no,no,no
+32,ordinary,122,2992,no,no,no
+32,ordinary,123,1961,no,no,no
+32,ordinary,123,2931,no,no,no
+32,ordinary,123,2939,no,no,no
+32,ordinary,123,2945,no,no,no
+32,ordinary,123,2951,no,no,no
+32,ordinary,123,2980,no,no,no
+32,ordinary,123,2998,no,no,no
+32,ordinary,124,1443,no,no,no
+32,ordinary,124,1923,no,no,no
+32,ordinary,124,2368,no,no,no
+32,ordinary,124,2404,no,no,no
+32,ordinary,124,2488,no,no,no
+32,ordinary,124,2855,no,no,no
+32,ordinary,124,2891,no,no,no
+32,ordinary,124,2949,no,no,no
+32,ordinary,124,2950,no,no,no
+32,ordinary,124,2978,no,no,no
+32,ordinary,124,2980,no,no,no
+32,ordinary,124,2983,no,no,no
+32,ordinary,125,952,no,no,no
+32,ordinary,125,958,no,no,no
+32,ordinary,125,1486,no,no,no
+32,ordinary,125,2430,no,no,no
+32,ordinary,125,2480,no,no,no
+32,ordinary,125,2495,no,no,no
+32,ordinary,125,2941,no,no,no
+32,ordinary,125,2945,no,no,no
+32,ordinary,125,2956,no,no,no
+32,ordinary,125,2973,no,no,no
+32,ordinary,125,2976,no,no,no
+32,ordinary,125,2981,no,no,no
+32,ordinary,126,859,no,no,no
+32,ordinary,126,1433,no,no,no
+32,ordinary,126,1960,no,no,no
+32,ordinary,126,1974,no,no,no
+32,ordinary,126,1989,no,no,no
+32,ordinary,126,2467,no,no,no
+32,ordinary,126,2856,no,no,no
+32,ordinary,126,2919,no,no,no
+32,ordinary,126,2982,no,no,no
+32,ordinary,126,2994,no,no,no
+32,ordinary,127,1988,no,no,no
+32,ordinary,127,1990,no,no,no
+32,ordinary,127,2953,no,no,no
+32,ordinary,127,2954,no,no,no
+32,ordinary,127,2955,no,no,no
+32,ordinary,127,2967,no,no,no
+32,ordinary,127,2974,no,no,no
+32,ordinary,127,2980,no,no,no
+32,ordinary,128,1908,no,no,no
+32,ordinary,128,1959,no,no,no
+32,ordinary,128,1971,no,no,no
+32,ordinary,128,1989,no,no,no
+32,ordinary,128,2410,no,no,no
+32,ordinary,128,2446,no,no,no
+32,ordinary,128,2483,no,no,no
+32,ordinary,128,2907,no,no,no
+32,ordinary,128,2934,no,no,no
+32,ordinary,128,2939,no,no,no
+32,ordinary,128,2943,no,no,no
+32,ordinary,128,2974,no,no,no
+32,ordinary,128,2979,no,no,no
+32,ordinary,128,2984,no,no,no
+32,ordinary,129,944,no,no,no
+32,ordinary,129,946,no,no,no
+32,ordinary,129,949,no,no,no
+32,ordinary,129,983,no,no,no
+32,ordinary,129,1487,no,no,no
+32,ordinary,129,1931,no,no,no
+32,ordinary,129,1981,no,no,no
+32,ordinary,129,2432,no,no,no
+32,ordinary,129,2462,no,no,no
+32,ordinary,129,2496,no,no,no
+32,ordinary,129,2909,no,no,no
+32,ordinary,129,2963,no,no,no
+32,ordinary,129,2964,no,no,no
+32,ordinary,129,2971,no,no,no
+32,ordinary,129,2978,no,no,no
+32,ordinary,129,2983,no,no,no
+32,ordinary,129,2999,no,no,no
+32,ordinary,130,952,no,no,no
+32,ordinary,130,1412,no,no,no
+32,ordinary,130,1468,no,no,no
+32,ordinary,130,1902,no,no,no
+32,ordinary,130,1974,no,no,no
+32,ordinary,130,1998,no,no,no
+32,ordinary,130,2462,no,no,no
+32,ordinary,130,2497,no,no,no
+32,ordinary,130,2843,no,no,no
+32,ordinary,130,2977,no,no,no
+32,ordinary,130,2990,no,no,no
+32,ordinary,130,2993,no,no,no
+32,ordinary,130,2997,no,no,no
+32,ordinary,130,2999,no,no,no
+32,ordinary,131,1403,no,no,no
+32,ordinary,131,1409,no,no,no
+32,ordinary,131,1476,no,no,no
+32,ordinary,131,2406,no,no,no
+32,ordinary,131,2415,no,no,no
+32,ordinary,131,2935,no,no,no
+32,ordinary,131,2962,no,no,no
+32,ordinary,131,2970,no,no,no
+32,ordinary,131,2978,no,no,no
+32,ordinary,131,2984,no,no,no
+32,ordinary,131,2989,no,no,no
+32,ordinary,131,2990,no,no,no
+32,ordinary,132,942,no,no,no
+32,ordinary,132,1449,no,no,no
+32,ordinary,132,1469,no,no,no
+32,ordinary,132,1867,no,no,no
+32,ordinary,132,1914,no,no,no
+32,ordinary,132,2411,no,no,no
+32,ordinary,132,2433,no,no,no
+32,ordinary,132,2438,no,no,no
+32,ordinary,132,2456,no,no,no
+32,ordinary,132,2955,no,no,no
+32,ordinary,132,2977,no,no,no
+32,ordinary,132,2994,no,no,no
+32,ordinary,132,2996,no,no,no
+32,ordinary,132,2997,no,no,no
+32,ordinary,132,2998,no,no,no
+32,ordinary,133,1498,no,no,no
+32,ordinary,133,1962,no,no,no
+32,ordinary,133,1984,no,no,no
+32,ordinary,133,2445,no,no,no
+32,ordinary,133,2475,no,no,no
+32,ordinary,133,2911,no,no,no
+32,ordinary,133,2986,no,no,no
+32,ordinary,133,2987,no,no,no
+32,ordinary,134,923,no,no,no
+32,ordinary,134,1867,no,no,no
+32,ordinary,134,1981,no,no,no
+32,ordinary,134,1982,no,no,no
+32,ordinary,134,2447,no,no,no
+32,ordinary,134,2454,no,no,no
+32,ordinary,134,2478,no,no,no
+32,ordinary,134,2494,no,no,no
+32,ordinary,134,2495,no,no,no
+32,ordinary,134,2901,no,no,no
+32,ordinary,134,2907,no,no,no
+32,ordinary,134,2965,no,no,no
+32,ordinary,134,2976,no,no,no
+32,ordinary,134,2979,no,no,no
+32,ordinary,134,2991,no,no,no
+32,ordinary,134,2992,no,no,no
+32,ordinary,134,2996,no,no,no
+32,ordinary,134,2997,no,no,no
+32,ordinary,135,1494,no,no,no
+32,ordinary,135,1972,no,no,no
+32,ordinary,135,1973,no,no,no
+32,ordinary,135,1977,no,no,no
+32,ordinary,135,1994,no,no,no
+32,ordinary,135,2208,no,no,no
+32,ordinary,135,2968,no,no,yes
+32,ordinary,135,2970,no,no,yes
+32,ordinary,135,2982,no,no,yes
+32,ordinary,135,2985,no,no,yes
+32,ordinary,135,2992,no,no,yes
+32,ordinary,135,2997,no,no,yes
+32,ordinary,136,965,no,no,no
+32,ordinary,136,974,no,no,no
+32,ordinary,136,988,no,no,no
+32,ordinary,136,1414,no,no,no
+32,ordinary,136,1947,no,no,no
+32,ordinary,136,1950,no,no,no
+32,ordinary,136,1973,no,no,no
+32,ordinary,136,2417,no,no,no
+32,ordinary,136,2443,no,no,no
+32,ordinary,136,2487,no,no,no
+32,ordinary,136,2992,no,no,no
+32,ordinary,136,2997,no,no,no
+32,ordinary,137,2955,no,no,no
+32,ordinary,137,2976,no,no,no
+32,ordinary,137,2984,no,no,no
+32,ordinary,137,2988,no,no,no
+32,ordinary,138,986,no,no,no
+32,ordinary,138,2407,no,no,no
+32,ordinary,138,2436,no,no,no
+32,ordinary,138,2447,no,no,no
+32,ordinary,138,2473,no,no,no
+32,ordinary,138,2477,no,no,no
+32,ordinary,138,2490,no,no,no
+32,ordinary,138,2498,no,no,no
+32,ordinary,138,2596,no,no,no
+32,ordinary,138,2871,no,no,no
+32,ordinary,138,2927,no,no,no
+32,ordinary,138,2968,no,no,no
+32,ordinary,138,2970,no,no,no
+32,ordinary,138,2994,no,no,no
+32,ordinary,139,1980,no,no,no
+32,ordinary,139,1985,no,no,no
+32,ordinary,139,1988,no,no,no
+32,ordinary,139,2487,no,no,no
+32,ordinary,139,2889,no,no,no
+32,ordinary,139,2945,no,no,no
+32,ordinary,139,2951,no,no,no
+32,ordinary,139,2971,no,no,no
+32,ordinary,139,2990,no,no,no
+32,ordinary,139,2994,no,no,no
+32,BitLinear with beta,101,428,no,no,no
+32,BitLinear with beta,101,972,no,no,no
+32,BitLinear with beta,101,1412,no,no,no
+32,BitLinear with beta,101,1474,no,no,no
+32,BitLinear with beta,101,1487,no,no,no
+32,BitLinear with beta,101,2395,no,no,no
+32,BitLinear with beta,101,2784,no,no,no
+32,BitLinear with beta,101,2903,no,no,no
+32,BitLinear with beta,101,2954,no,no,no
+32,BitLinear with beta,101,2971,no,no,no
+32,BitLinear with beta,101,2981,no,no,no
+32,BitLinear with beta,101,2984,no,no,no
+32,BitLinear with beta,101,2986,no,no,no
+32,BitLinear with beta,102,947,no,no,no
+32,BitLinear with beta,102,978,no,no,no
+32,BitLinear with beta,102,980,no,no,no
+32,BitLinear with beta,102,988,no,no,no
+32,BitLinear with beta,102,1415,no,no,no
+32,BitLinear with beta,102,1472,no,no,no
+32,BitLinear with beta,102,1477,no,no,no
+32,BitLinear with beta,102,1478,no,no,no
+32,BitLinear with beta,102,1549,no,no,no
+32,BitLinear with beta,102,2337,no,no,no
+32,BitLinear with beta,102,2473,no,no,no
+32,BitLinear with beta,102,2495,no,no,no
+32,BitLinear with beta,102,2880,no,no,no
+32,BitLinear with beta,102,2946,no,no,no
+32,BitLinear with beta,102,2998,no,no,no
+32,BitLinear with beta,103,1440,no,no,no
+32,BitLinear with beta,103,1480,no,no,no
+32,BitLinear with beta,103,1625,no,no,no
+32,BitLinear with beta,103,1946,no,no,no
+32,BitLinear with beta,103,2485,yes,yes,yes
+32,BitLinear with beta,103,2912,yes,yes,yes
+32,BitLinear with beta,103,2942,yes,yes,yes
+32,BitLinear with beta,103,2961,yes,yes,yes
+32,BitLinear with beta,103,2990,yes,yes,yes
+32,BitLinear with beta,104,959,no,no,no
+32,BitLinear with beta,104,1467,no,no,no
+32,BitLinear with beta,104,1481,no,no,no
+32,BitLinear with beta,104,1887,no,no,no
+32,BitLinear with beta,104,1956,no,no,no
+32,BitLinear with beta,104,2267,no,no,no
+32,BitLinear with beta,104,2445,no,no,no
+32,BitLinear with beta,104,2908,no,no,no
+32,BitLinear with beta,104,2924,no,no,no
+32,BitLinear with beta,104,2925,no,no,no
+32,BitLinear with beta,104,2973,no,no,no
+32,BitLinear with beta,104,2977,no,no,no
+32,BitLinear with beta,105,984,no,no,no
+32,BitLinear with beta,105,1477,no,no,no
+32,BitLinear with beta,105,1491,no,no,no
+32,BitLinear with beta,105,2336,no,no,no
+32,BitLinear with beta,105,2482,no,no,no
+32,BitLinear with beta,105,2489,no,no,no
+32,BitLinear with beta,105,2960,no,no,no
+32,BitLinear with beta,105,2976,no,no,no
+32,BitLinear with beta,105,2979,no,no,no
+32,BitLinear with beta,105,2985,no,no,no
+32,BitLinear with beta,105,2992,no,no,no
+32,BitLinear with beta,106,960,no,no,no
+32,BitLinear with beta,106,981,no,no,no
+32,BitLinear with beta,106,1964,yes,yes,yes
+32,BitLinear with beta,106,1984,yes,yes,yes
+32,BitLinear with beta,106,2046,yes,yes,yes
+32,BitLinear with beta,106,2168,yes,yes,yes
+32,BitLinear with beta,106,2307,yes,yes,yes
+32,BitLinear with beta,106,2325,yes,yes,yes
+32,BitLinear with beta,106,2899,yes,yes,yes
+32,BitLinear with beta,106,2944,yes,yes,yes
+32,BitLinear with beta,106,2970,yes,yes,yes
+32,BitLinear with beta,106,2975,yes,yes,yes
+32,BitLinear with beta,106,2979,yes,yes,yes
+32,BitLinear with beta,106,2991,yes,yes,yes
+32,BitLinear with beta,106,2993,yes,yes,yes
+32,BitLinear with beta,107,951,no,no,no
+32,BitLinear with beta,107,982,no,no,no
+32,BitLinear with beta,107,1104,no,no,no
+32,BitLinear with beta,107,1213,no,no,no
+32,BitLinear with beta,107,1228,no,no,no
+32,BitLinear with beta,107,1265,no,no,no
+32,BitLinear with beta,107,1271,no,no,no
+32,BitLinear with beta,107,1294,no,no,no
+32,BitLinear with beta,107,1296,no,no,no
+32,BitLinear with beta,107,1300,no,no,no
+32,BitLinear with beta,107,1866,no,no,yes
+32,BitLinear with beta,107,1880,no,no,yes
+32,BitLinear with beta,107,1931,no,no,yes
+32,BitLinear with beta,107,1967,no,no,yes
+32,BitLinear with beta,107,1997,no,no,yes
+32,BitLinear with beta,107,1999,no,no,yes
+32,BitLinear with beta,107,2074,no,no,yes
+32,BitLinear with beta,107,2130,no,no,yes
+32,BitLinear with beta,107,2255,no,no,yes
+32,BitLinear with beta,107,2876,no,no,yes
+32,BitLinear with beta,107,2912,no,no,yes
+32,BitLinear with beta,107,2914,no,no,yes
+32,BitLinear with beta,107,2926,no,no,yes
+32,BitLinear with beta,107,2974,no,no,yes
+32,BitLinear with beta,108,886,no,no,no
+32,BitLinear with beta,108,1306,no,no,no
+32,BitLinear with beta,108,1475,no,no,no
+32,BitLinear with beta,108,1482,no,no,no
+32,BitLinear with beta,108,1911,no,no,no
+32,BitLinear with beta,108,2888,no,no,no
+32,BitLinear with beta,108,2957,no,no,no
+32,BitLinear with beta,108,2973,no,no,no
+32,BitLinear with beta,108,2980,no,no,no
+32,BitLinear with beta,108,2986,no,no,no
+32,BitLinear with beta,108,2988,no,no,no
+32,BitLinear with beta,108,2992,no,no,no
+32,BitLinear with beta,109,849,no,no,no
+32,BitLinear with beta,109,864,no,no,no
+32,BitLinear with beta,109,1393,no,no,no
+32,BitLinear with beta,109,1656,no,no,no
+32,BitLinear with beta,109,1960,no,no,no
+32,BitLinear with beta,109,2281,no,no,no
+32,BitLinear with beta,109,2455,no,no,no
+32,BitLinear with beta,109,2830,no,no,no
+32,BitLinear with beta,109,2867,no,no,no
+32,BitLinear with beta,109,2873,no,no,no
+32,BitLinear with beta,109,2885,no,no,no
+32,BitLinear with beta,109,2936,no,no,no
+32,BitLinear with beta,109,2943,no,no,no
+32,BitLinear with beta,109,2996,no,no,no
+32,BitLinear with beta,109,2998,no,no,no
+32,BitLinear with beta,110,966,no,no,no
+32,BitLinear with beta,110,1433,no,no,no
+32,BitLinear with beta,110,1485,no,no,no
+32,BitLinear with beta,110,1898,no,no,no
+32,BitLinear with beta,110,1947,no,no,no
+32,BitLinear with beta,110,2455,no,no,no
+32,BitLinear with beta,110,2468,no,no,no
+32,BitLinear with beta,110,2893,no,no,no
+32,BitLinear with beta,110,2987,no,no,no
+32,BitLinear with beta,110,2993,no,no,no
+32,BitLinear with beta,111,946,no,no,no
+32,BitLinear with beta,111,1877,no,no,no
+32,BitLinear with beta,111,1939,no,no,no
+32,BitLinear with beta,111,1959,no,no,no
+32,BitLinear with beta,111,2351,no,no,no
+32,BitLinear with beta,111,2401,no,no,no
+32,BitLinear with beta,111,2794,no,no,no
+32,BitLinear with beta,111,2817,no,no,no
+32,BitLinear with beta,111,2842,no,no,no
+32,BitLinear with beta,111,2957,no,no,no
+32,BitLinear with beta,111,2960,no,no,no
+32,BitLinear with beta,111,2965,no,no,no
+32,BitLinear with beta,111,2978,no,no,no
+32,BitLinear with beta,112,975,no,no,no
+32,BitLinear with beta,112,984,no,no,no
+32,BitLinear with beta,112,1899,no,no,no
+32,BitLinear with beta,112,1983,no,no,no
+32,BitLinear with beta,112,1999,no,no,no
+32,BitLinear with beta,112,2480,no,no,no
+32,BitLinear with beta,112,2489,no,no,no
+32,BitLinear with beta,112,2975,no,no,no
+32,BitLinear with beta,112,2976,no,no,no
+32,BitLinear with beta,112,2989,no,no,no
+32,BitLinear with beta,112,2996,no,no,no
+32,BitLinear with beta,113,461,no,no,no
+32,BitLinear with beta,113,1400,no,no,no
+32,BitLinear with beta,113,1425,no,no,no
+32,BitLinear with beta,113,1439,no,no,no
+32,BitLinear with beta,113,1448,no,no,no
+32,BitLinear with beta,113,1457,no,no,no
+32,BitLinear with beta,113,1963,no,no,no
+32,BitLinear with beta,113,2417,no,no,no
+32,BitLinear with beta,113,2446,no,no,no
+32,BitLinear with beta,113,2490,no,no,no
+32,BitLinear with beta,113,2930,no,no,no
+32,BitLinear with beta,113,2968,no,no,no
+32,BitLinear with beta,113,2972,no,no,no
+32,BitLinear with beta,113,2979,no,no,no
+32,BitLinear with beta,114,960,yes,yes,no
+32,BitLinear with beta,114,967,yes,yes,no
+32,BitLinear with beta,114,1035,yes,yes,no
+32,BitLinear with beta,114,1733,yes,yes,no
+32,BitLinear with beta,114,1844,yes,yes,no
+32,BitLinear with beta,114,1956,yes,yes,no
+32,BitLinear with beta,114,2170,yes,yes,no
+32,BitLinear with beta,114,2967,yes,yes,no
+32,BitLinear with beta,114,2970,yes,yes,no
+32,BitLinear with beta,114,2971,yes,yes,no
+32,BitLinear with beta,114,2975,yes,yes,no
+32,BitLinear with beta,114,2981,yes,yes,no
+32,BitLinear with beta,114,2988,yes,yes,no
+32,BitLinear with beta,115,1465,no,no,no
+32,BitLinear with beta,115,1873,no,no,no
+32,BitLinear with beta,115,1881,no,no,no
+32,BitLinear with beta,115,2374,no,no,no
+32,BitLinear with beta,115,2416,no,no,no
+32,BitLinear with beta,115,2424,no,no,no
+32,BitLinear with beta,115,2595,no,no,no
+32,BitLinear with beta,115,2666,no,no,no
+32,BitLinear with beta,115,2676,no,no,no
+32,BitLinear with beta,115,2790,no,no,no
+32,BitLinear with beta,115,2825,no,no,no
+32,BitLinear with beta,115,2843,no,no,no
+32,BitLinear with beta,115,2892,no,no,no
+32,BitLinear with beta,115,2935,no,no,no
+32,BitLinear with beta,115,2961,no,no,no
+32,BitLinear with beta,115,2966,no,no,no
+32,BitLinear with beta,115,2991,no,no,no
+32,BitLinear with beta,115,2992,no,no,no
+32,BitLinear with beta,116,484,no,no,no
+32,BitLinear with beta,116,1449,no,no,no
+32,BitLinear with beta,116,2450,no,no,no
+32,BitLinear with beta,116,2959,no,no,no
+32,BitLinear with beta,116,2970,no,no,no
+32,BitLinear with beta,116,2998,no,no,no
+32,BitLinear with beta,117,1374,no,no,no
+32,BitLinear with beta,117,1463,no,no,no
+32,BitLinear with beta,117,1479,no,no,no
+32,BitLinear with beta,117,1983,no,no,no
+32,BitLinear with beta,117,2253,no,no,no
+32,BitLinear with beta,117,2294,no,no,no
+32,BitLinear with beta,117,2835,no,no,no
+32,BitLinear with beta,117,2857,no,no,no
+32,BitLinear with beta,117,2863,no,no,no
+32,BitLinear with beta,117,2928,no,no,no
+32,BitLinear with beta,117,2983,no,no,no
+32,BitLinear with beta,118,845,no,no,no
+32,BitLinear with beta,118,976,no,no,no
+32,BitLinear with beta,118,982,no,no,no
+32,BitLinear with beta,118,991,no,no,no
+32,BitLinear with beta,118,1352,no,no,no
+32,BitLinear with beta,118,1438,no,no,no
+32,BitLinear with beta,118,1461,no,no,no
+32,BitLinear with beta,118,1776,no,no,no
+32,BitLinear with beta,118,1861,no,no,no
+32,BitLinear with beta,118,1952,no,no,no
+32,BitLinear with beta,118,1991,no,no,no
+32,BitLinear with beta,118,2046,no,no,no
+32,BitLinear with beta,118,2419,no,no,no
+32,BitLinear with beta,118,2479,no,no,no
+32,BitLinear with beta,118,2713,yes,no,no
+32,BitLinear with beta,118,2714,no,no,no
+32,BitLinear with beta,118,2870,no,no,no
+32,BitLinear with beta,118,2878,no,no,no
+32,BitLinear with beta,118,2891,no,no,no
+32,BitLinear with beta,118,2921,no,no,no
+32,BitLinear with beta,118,2954,no,no,no
+32,BitLinear with beta,118,2973,no,no,no
+32,BitLinear with beta,118,2979,no,no,no
+32,BitLinear with beta,118,2996,no,no,no
+32,BitLinear with beta,119,456,no,no,no
+32,BitLinear with beta,119,919,no,no,no
+32,BitLinear with beta,119,1893,no,no,no
+32,BitLinear with beta,119,1919,no,no,no
+32,BitLinear with beta,119,1939,no,no,no
+32,BitLinear with beta,119,1955,no,no,no
+32,BitLinear with beta,119,2473,no,no,no
+32,BitLinear with beta,119,2495,no,no,no
+32,BitLinear with beta,119,2812,no,no,no
+32,BitLinear with beta,119,2816,no,no,no
+32,BitLinear with beta,119,2825,no,no,no
+32,BitLinear with beta,119,2830,no,no,no
+32,BitLinear with beta,119,2862,no,no,no
+32,BitLinear with beta,119,2883,no,no,no
+32,BitLinear with beta,119,2891,no,no,no
+32,BitLinear with beta,119,2975,no,no,no
+32,BitLinear with beta,119,2984,no,no,no
+32,BitLinear with beta,120,961,no,no,no
+32,BitLinear with beta,120,1450,no,no,no
+32,BitLinear with beta,120,1454,no,no,no
+32,BitLinear with beta,120,1470,no,no,no
+32,BitLinear with beta,120,1479,no,no,no
+32,BitLinear with beta,120,1769,no,no,no
+32,BitLinear with beta,120,1944,no,no,no
+32,BitLinear with beta,120,1957,no,no,no
+32,BitLinear with beta,120,1973,no,no,no
+32,BitLinear with beta,120,2396,no,no,no
+32,BitLinear with beta,120,2407,no,no,no
+32,BitLinear with beta,120,2416,no,no,no
+32,BitLinear with beta,120,2443,no,no,no
+32,BitLinear with beta,120,2463,no,no,no
+32,BitLinear with beta,120,2486,no,no,no
+32,BitLinear with beta,120,2498,no,no,no
+32,BitLinear with beta,120,2550,no,no,no
+32,BitLinear with beta,120,2572,no,no,no
+32,BitLinear with beta,120,2576,no,no,no
+32,BitLinear with beta,120,2578,no,no,no
+32,BitLinear with beta,120,2580,no,no,no
+32,BitLinear with beta,120,2582,no,no,no
+32,BitLinear with beta,120,2602,no,no,no
+32,BitLinear with beta,120,2628,no,no,no
+32,BitLinear with beta,120,2634,no,no,no
+32,BitLinear with beta,120,2636,no,no,no
+32,BitLinear with beta,120,2637,no,no,no
+32,BitLinear with beta,120,2638,no,no,no
+32,BitLinear with beta,120,2640,no,no,no
+32,BitLinear with beta,120,2642,no,no,no
+32,BitLinear with beta,120,2702,no,no,no
+32,BitLinear with beta,121,383,no,no,no
+32,BitLinear with beta,121,461,no,no,no
+32,BitLinear with beta,121,463,no,no,no
+32,BitLinear with beta,121,979,yes,yes,yes
+32,BitLinear with beta,121,1843,yes,yes,yes
+32,BitLinear with beta,121,1915,yes,yes,yes
+32,BitLinear with beta,121,1918,yes,yes,yes
+32,BitLinear with beta,121,1952,yes,yes,yes
+32,BitLinear with beta,121,1995,yes,yes,yes
+32,BitLinear with beta,121,2921,yes,yes,yes
+32,BitLinear with beta,121,2940,yes,yes,yes
+32,BitLinear with beta,121,2968,yes,yes,yes
+32,BitLinear with beta,121,2979,yes,yes,yes
+32,BitLinear with beta,122,1435,no,no,no
+32,BitLinear with beta,122,1930,no,no,no
+32,BitLinear with beta,122,2382,no,no,no
+32,BitLinear with beta,122,2466,no,no,no
+32,BitLinear with beta,122,2469,no,no,no
+32,BitLinear with beta,122,2814,no,no,no
+32,BitLinear with beta,122,2904,no,no,no
+32,BitLinear with beta,122,2919,no,no,no
+32,BitLinear with beta,122,2924,no,no,no
+32,BitLinear with beta,122,2967,no,no,no
+32,BitLinear with beta,122,2987,no,no,no
+32,BitLinear with beta,123,1418,no,no,no
+32,BitLinear with beta,123,1696,no,no,no
+32,BitLinear with beta,123,1985,no,no,no
+32,BitLinear with beta,123,1994,no,no,no
+32,BitLinear with beta,123,2460,no,no,no
+32,BitLinear with beta,123,2987,no,no,no
+32,BitLinear with beta,123,2991,no,no,no
+32,BitLinear with beta,124,1423,no,no,no
+32,BitLinear with beta,124,1961,no,no,no
+32,BitLinear with beta,124,1964,no,no,no
+32,BitLinear with beta,124,1974,no,no,no
+32,BitLinear with beta,124,1984,no,no,no
+32,BitLinear with beta,124,1994,no,no,no
+32,BitLinear with beta,124,1999,no,no,no
+32,BitLinear with beta,124,2285,no,no,no
+32,BitLinear with beta,124,2432,no,no,no
+32,BitLinear with beta,124,2492,no,no,no
+32,BitLinear with beta,124,2493,no,no,no
+32,BitLinear with beta,124,2835,no,no,no
+32,BitLinear with beta,124,2859,no,no,no
+32,BitLinear with beta,124,2968,no,no,no
+32,BitLinear with beta,124,2974,no,no,no
+32,BitLinear with beta,124,2995,no,no,no
+32,BitLinear with beta,124,2998,no,no,no
+32,BitLinear with beta,125,919,no,no,no
+32,BitLinear with beta,125,1926,no,no,no
+32,BitLinear with beta,125,1994,no,no,no
+32,BitLinear with beta,125,2337,no,no,no
+32,BitLinear with beta,125,2451,no,no,no
+32,BitLinear with beta,125,2862,no,no,no
+32,BitLinear with beta,125,2897,no,no,no
+32,BitLinear with beta,125,2952,no,no,no
+32,BitLinear with beta,125,2983,no,no,no
+32,BitLinear with beta,126,1475,no,no,no
+32,BitLinear with beta,126,1482,no,no,no
+32,BitLinear with beta,126,1484,no,no,no
+32,BitLinear with beta,126,1966,no,no,no
+32,BitLinear with beta,126,1985,no,no,no
+32,BitLinear with beta,126,2002,no,no,no
+32,BitLinear with beta,126,2118,no,no,no
+32,BitLinear with beta,126,2319,no,no,no
+32,BitLinear with beta,126,2886,no,no,no
+32,BitLinear with beta,126,2952,no,no,no
+32,BitLinear with beta,127,489,no,no,no
+32,BitLinear with beta,127,1321,no,no,no
+32,BitLinear with beta,127,1431,no,no,no
+32,BitLinear with beta,127,1464,no,no,no
+32,BitLinear with beta,127,1482,no,no,no
+32,BitLinear with beta,127,1573,no,no,no
+32,BitLinear with beta,127,1974,no,no,no
+32,BitLinear with beta,127,2404,no,no,no
+32,BitLinear with beta,127,2443,no,no,no
+32,BitLinear with beta,127,2744,no,no,no
+32,BitLinear with beta,127,2842,no,no,no
+32,BitLinear with beta,127,2898,no,no,no
+32,BitLinear with beta,127,2911,no,no,no
+32,BitLinear with beta,127,2935,no,no,no
+32,BitLinear with beta,127,2949,no,no,no
+32,BitLinear with beta,127,2960,no,no,no
+32,BitLinear with beta,127,2970,no,no,no
+32,BitLinear with beta,127,2984,no,no,no
+32,BitLinear with beta,127,2990,no,no,no
+32,BitLinear with beta,128,781,no,no,no
+32,BitLinear with beta,128,2331,no,no,no
+32,BitLinear with beta,128,2421,no,no,no
+32,BitLinear with beta,128,2479,no,no,no
+32,BitLinear with beta,128,2705,no,no,no
+32,BitLinear with beta,128,2889,no,no,no
+32,BitLinear with beta,128,2900,no,no,no
+32,BitLinear with beta,128,2912,no,no,no
+32,BitLinear with beta,128,2936,no,no,no
+32,BitLinear with beta,128,2980,no,no,no
+32,BitLinear with beta,128,2986,no,no,no
+32,BitLinear with beta,129,948,no,no,no
+32,BitLinear with beta,129,995,no,no,no
+32,BitLinear with beta,129,1496,no,no,no
+32,BitLinear with beta,129,2431,no,no,no
+32,BitLinear with beta,129,2463,no,no,no
+32,BitLinear with beta,129,2471,no,no,no
+32,BitLinear with beta,129,2782,no,no,no
+32,BitLinear with beta,129,2857,no,no,no
+32,BitLinear with beta,129,2965,no,no,no
+32,BitLinear with beta,129,2984,no,no,no
+32,BitLinear with beta,129,2993,no,no,no
+32,BitLinear with beta,130,772,yes,yes,no
+32,BitLinear with beta,130,1204,yes,yes,no
+32,BitLinear with beta,130,1468,yes,yes,no
+32,BitLinear with beta,130,1473,yes,yes,no
+32,BitLinear with beta,130,1602,yes,yes,no
+32,BitLinear with beta,130,1604,yes,yes,no
+32,BitLinear with beta,130,1798,yes,yes,no
+32,BitLinear with beta,130,1939,yes,yes,no
+32,BitLinear with beta,130,1952,yes,yes,no
+32,BitLinear with beta,130,1964,yes,yes,no
+32,BitLinear with beta,130,1980,yes,yes,no
+32,BitLinear with beta,130,1986,yes,yes,no
+32,BitLinear with beta,130,2115,yes,yes,no
+32,BitLinear with beta,130,2378,yes,yes,no
+32,BitLinear with beta,130,2383,yes,yes,no
+32,BitLinear with beta,130,2407,yes,yes,no
+32,BitLinear with beta,130,2408,yes,yes,no
+32,BitLinear with beta,130,2525,yes,yes,no
+32,BitLinear with beta,130,2530,yes,yes,no
+32,BitLinear with beta,130,2846,yes,yes,no
+32,BitLinear with beta,130,2868,yes,yes,no
+32,BitLinear with beta,130,2916,yes,yes,no
+32,BitLinear with beta,130,2938,yes,yes,no
+32,BitLinear with beta,130,2972,yes,yes,no
+32,BitLinear with beta,130,2973,yes,yes,no
+32,BitLinear with beta,130,2976,yes,yes,no
+32,BitLinear with beta,130,2977,yes,yes,no
+32,BitLinear with beta,130,2981,yes,yes,no
+32,BitLinear without beta,101,1242,yes,yes,no
+32,BitLinear without beta,101,1708,yes,yes,no
+32,BitLinear without beta,101,1969,yes,yes,no
+32,BitLinear without beta,101,2052,yes,yes,no
+32,BitLinear without beta,101,2076,yes,yes,no
+32,BitLinear without beta,101,2451,yes,yes,no
+32,BitLinear without beta,101,2499,yes,yes,no
+32,BitLinear without beta,101,2587,yes,yes,no
+32,BitLinear without beta,101,2591,yes,yes,no
+32,BitLinear without beta,101,2818,yes,yes,no
+32,BitLinear without beta,101,2819,yes,yes,no
+32,BitLinear without beta,101,2834,yes,yes,no
+32,BitLinear without beta,101,2838,yes,yes,no
+32,BitLinear without beta,101,2840,yes,yes,no
+32,BitLinear without beta,102,2471,yes,yes,no
+32,BitLinear without beta,102,2570,yes,yes,no
+32,BitLinear without beta,102,2718,yes,yes,no
+32,BitLinear without beta,102,2767,yes,yes,no
+32,BitLinear without beta,102,2818,yes,yes,no
+32,BitLinear without beta,102,2951,yes,yes,no
+32,BitLinear without beta,102,2970,yes,yes,no
+32,BitLinear without beta,102,2972,yes,yes,no
+32,BitLinear without beta,102,2983,yes,yes,no
+32,BitLinear without beta,103,971,yes,yes,no
+32,BitLinear without beta,103,1931,yes,yes,no
+32,BitLinear without beta,103,1981,yes,yes,no
+32,BitLinear without beta,103,2095,yes,yes,no
+32,BitLinear without beta,103,2194,yes,yes,no
+32,BitLinear without beta,103,2230,yes,yes,no
+32,BitLinear without beta,103,2236,yes,yes,no
+32,BitLinear without beta,103,2285,yes,yes,no
+32,BitLinear without beta,103,2362,yes,yes,no
+32,BitLinear without beta,103,2366,yes,yes,no
+32,BitLinear without beta,103,2372,yes,yes,no
+32,BitLinear without beta,103,2404,yes,yes,no
+32,BitLinear without beta,103,2431,yes,yes,no
+32,BitLinear without beta,103,2449,yes,yes,no
+32,BitLinear without beta,103,2472,yes,yes,no
+32,BitLinear without beta,103,2486,yes,yes,no
+32,BitLinear without beta,103,2495,yes,yes,no
+32,BitLinear without beta,103,2496,yes,yes,no
+32,BitLinear without beta,104,1012,yes,yes,yes
+32,BitLinear without beta,104,1146,yes,yes,yes
+32,BitLinear without beta,104,1428,yes,yes,yes
+32,BitLinear without beta,104,1429,yes,yes,yes
+32,BitLinear without beta,104,1636,yes,yes,yes
+32,BitLinear without beta,104,2932,yes,yes,yes
+32,BitLinear without beta,104,2982,yes,yes,yes
+32,BitLinear without beta,104,2983,yes,yes,yes
+32,BitLinear without beta,104,2995,yes,yes,yes
+32,BitLinear without beta,105,958,yes,yes,no
+32,BitLinear without beta,105,2140,yes,yes,no
+32,BitLinear without beta,105,2207,yes,yes,no
+32,BitLinear without beta,105,2304,yes,yes,no
+32,BitLinear without beta,105,2323,yes,yes,no
+32,BitLinear without beta,105,2791,yes,yes,no
+32,BitLinear without beta,105,2904,yes,yes,no
+32,BitLinear without beta,105,2973,yes,yes,no
+32,BitLinear without beta,105,2979,yes,yes,no
+32,BitLinear without beta,105,2992,yes,yes,no
+32,BitLinear without beta,105,2996,yes,yes,no
+32,BitLinear without beta,106,654,yes,yes,no
+32,BitLinear without beta,106,694,yes,yes,no
+32,BitLinear without beta,106,1970,yes,yes,no
+32,BitLinear without beta,106,1979,yes,yes,no
+32,BitLinear without beta,106,1992,yes,yes,no
+32,BitLinear without beta,106,2036,yes,yes,no
+32,BitLinear without beta,106,2037,yes,yes,no
+32,BitLinear without beta,106,2050,yes,yes,no
+32,BitLinear without beta,106,2228,yes,yes,no
+32,BitLinear without beta,106,2361,yes,yes,no
+32,BitLinear without beta,106,2672,yes,yes,no
+32,BitLinear without beta,106,2694,yes,yes,no
+32,BitLinear without beta,107,960,yes,yes,no
+32,BitLinear without beta,107,1862,yes,yes,no
+32,BitLinear without beta,107,2072,yes,yes,no
+32,BitLinear without beta,107,2420,yes,yes,no
+32,BitLinear without beta,107,2435,yes,yes,no
+32,BitLinear without beta,107,2438,yes,yes,no
+32,BitLinear without beta,107,2483,yes,yes,no
+32,BitLinear without beta,107,2564,yes,yes,no
+32,BitLinear without beta,107,2869,yes,yes,no
+32,BitLinear without beta,107,2928,yes,yes,no
+32,BitLinear without beta,107,2965,yes,yes,no
+32,BitLinear without beta,107,2966,yes,yes,no
+32,BitLinear without beta,107,2977,yes,yes,no
+32,BitLinear without beta,107,2986,yes,yes,no
+32,BitLinear without beta,107,2995,yes,yes,no
+32,BitLinear without beta,108,2409,yes,yes,yes
+32,BitLinear without beta,108,2535,yes,yes,yes
+32,BitLinear without beta,108,2615,yes,yes,yes
+32,BitLinear without beta,108,2706,yes,yes,yes
+32,BitLinear without beta,108,2720,yes,yes,yes
+32,BitLinear without beta,108,2737,yes,yes,yes
+32,BitLinear without beta,108,2740,yes,yes,yes
+32,BitLinear without beta,108,2772,yes,yes,yes
+32,BitLinear without beta,108,2804,yes,yes,yes
+32,BitLinear without beta,108,2885,yes,yes,yes
+32,BitLinear without beta,108,2962,yes,yes,yes
+32,BitLinear without beta,109,739,yes,yes,no
+32,BitLinear without beta,109,1498,yes,yes,no
+32,BitLinear without beta,109,2326,yes,yes,no
+32,BitLinear without beta,109,2336,yes,yes,no
+32,BitLinear without beta,109,2451,yes,yes,no
+32,BitLinear without beta,109,2454,yes,yes,no
+32,BitLinear without beta,109,2465,yes,yes,no
+32,BitLinear without beta,109,2499,yes,yes,no
+32,BitLinear without beta,109,2856,yes,yes,no
+32,BitLinear without beta,109,2931,yes,yes,no
+32,BitLinear without beta,109,2951,yes,yes,no
+32,BitLinear without beta,109,2976,yes,yes,no
+32,BitLinear without beta,109,2992,yes,yes,no
+32,BitLinear without beta,109,2994,yes,yes,no
+64,ordinary,101,964,no,no,no
+64,ordinary,101,1986,no,no,no
+64,ordinary,101,1996,no,no,no
+64,ordinary,101,2448,no,no,no
+64,ordinary,101,2486,no,no,no
+64,ordinary,101,2493,no,no,no
+64,ordinary,101,2672,no,no,no
+64,ordinary,101,2687,no,no,no
+64,ordinary,101,2692,no,no,no
+64,ordinary,101,2953,yes,yes,yes
+64,ordinary,101,2977,yes,yes,yes
+64,ordinary,101,2980,yes,yes,yes
+64,ordinary,102,2491,no,no,no
+64,ordinary,102,2943,no,no,no
+64,ordinary,102,2975,no,no,no
+64,ordinary,102,2976,no,no,no
+64,ordinary,102,2984,no,no,no
+64,ordinary,102,2992,no,no,no
+64,ordinary,103,1469,no,no,no
+64,ordinary,103,1494,no,no,no
+64,ordinary,103,1988,no,no,no
+64,ordinary,103,1999,no,no,no
+64,ordinary,103,2463,no,no,no
+64,ordinary,103,2913,no,no,no
+64,ordinary,103,2918,no,no,no
+64,ordinary,103,2962,no,no,no
+64,ordinary,103,2988,no,no,no
+64,ordinary,103,2989,no,no,no
+64,ordinary,103,2992,no,no,no
+64,ordinary,103,2993,no,no,no
+64,ordinary,104,938,no,no,no
+64,ordinary,104,940,no,no,no
+64,ordinary,104,970,no,no,no
+64,ordinary,104,2263,no,no,no
+64,ordinary,104,2485,no,no,no
+64,ordinary,104,2740,no,no,no
+64,ordinary,104,2766,no,no,no
+64,ordinary,104,2777,no,no,no
+64,ordinary,104,2974,no,no,no
+64,ordinary,104,2985,no,no,no
+64,ordinary,104,2990,no,no,no
+64,ordinary,104,2991,no,no,no
+64,ordinary,105,884,no,no,no
+64,ordinary,105,948,no,no,no
+64,ordinary,105,957,no,no,no
+64,ordinary,105,983,no,no,no
+64,ordinary,105,1956,no,no,no
+64,ordinary,105,1984,no,no,no
+64,ordinary,105,1985,no,no,no
+64,ordinary,105,1989,no,no,no
+64,ordinary,105,2411,no,no,no
+64,ordinary,105,2491,no,no,no
+64,ordinary,105,2893,no,no,no
+64,ordinary,105,2968,no,no,no
+64,ordinary,105,2977,no,no,no
+64,ordinary,105,2987,no,no,no
+64,ordinary,105,2989,no,no,no
+64,ordinary,106,963,no,no,no
+64,ordinary,106,984,no,no,no
+64,ordinary,106,1475,no,no,no
+64,ordinary,106,1850,no,no,no
+64,ordinary,106,1979,no,no,no
+64,ordinary,106,1991,no,no,no
+64,ordinary,106,2484,no,no,no
+64,ordinary,106,2893,no,no,no
+64,ordinary,106,2942,no,no,no
+64,ordinary,106,2973,no,no,no
+64,ordinary,106,2982,no,no,no
+64,ordinary,106,2988,no,no,no
+64,ordinary,106,2994,no,no,no
+64,ordinary,106,2995,no,no,no
+64,ordinary,106,2998,no,no,no
+64,BitLinear with beta,101,1448,no,no,no
+64,BitLinear with beta,101,1495,no,no,no
+64,BitLinear with beta,101,1880,no,no,no
+64,BitLinear with beta,101,1884,no,no,no
+64,BitLinear with beta,101,1918,no,no,no
+64,BitLinear with beta,101,1958,no,no,no
+64,BitLinear with beta,101,1981,no,no,no
+64,BitLinear with beta,101,1999,no,no,no
+64,BitLinear with beta,101,2701,no,no,no
+64,BitLinear with beta,101,2910,no,no,no
+64,BitLinear with beta,101,2930,no,no,no
+64,BitLinear with beta,101,2977,no,no,no
+64,BitLinear with beta,101,2987,no,no,no
+64,BitLinear with beta,102,488,no,no,no
+64,BitLinear with beta,102,973,no,no,no
+64,BitLinear with beta,102,982,no,no,no
+64,BitLinear with beta,102,1401,no,no,no
+64,BitLinear with beta,102,1465,no,no,no
+64,BitLinear with beta,102,1479,no,no,no
+64,BitLinear with beta,102,1979,no,no,no
+64,BitLinear with beta,102,1986,no,no,no
+64,BitLinear with beta,102,1990,no,no,no
+64,BitLinear with beta,102,1994,no,no,no
+64,BitLinear with beta,102,2432,no,no,no
+64,BitLinear with beta,102,2455,no,no,no
+64,BitLinear with beta,102,2460,no,no,no
+64,BitLinear with beta,102,2473,no,no,no
+64,BitLinear with beta,102,2476,no,no,no
+64,BitLinear with beta,102,2494,no,no,no
+64,BitLinear with beta,102,2709,no,no,no
+64,BitLinear with beta,102,2763,no,no,no
+64,BitLinear with beta,102,2770,no,no,no
+64,BitLinear with beta,102,2774,no,no,no
+64,BitLinear with beta,102,2796,no,no,no
+64,BitLinear with beta,102,2801,no,no,no
+64,BitLinear with beta,102,2952,yes,no,yes
+64,BitLinear with beta,102,2968,yes,no,yes
+64,BitLinear with beta,102,2979,yes,no,yes
+64,BitLinear with beta,102,2980,yes,no,yes
+64,BitLinear with beta,102,2985,yes,no,yes
+64,BitLinear with beta,102,2989,yes,no,yes
+64,BitLinear with beta,102,2995,yes,no,yes
+64,BitLinear with beta,103,1297,yes,yes,no
+64,BitLinear with beta,103,1381,yes,yes,no
+64,BitLinear with beta,103,1928,yes,yes,no
+64,BitLinear with beta,103,1930,yes,yes,no
+64,BitLinear with beta,103,1971,yes,yes,no
+64,BitLinear with beta,103,2248,yes,yes,no
+64,BitLinear with beta,103,2431,yes,yes,no
+64,BitLinear with beta,103,2522,yes,yes,no
+64,BitLinear with beta,103,2932,yes,yes,no
+64,BitLinear with beta,103,2980,yes,yes,no
+64,BitLinear with beta,103,2986,yes,yes,no
+64,BitLinear with beta,103,2998,yes,yes,no
+64,BitLinear with beta,104,898,yes,yes,yes
+64,BitLinear with beta,104,914,yes,yes,yes
+64,BitLinear with beta,104,918,yes,yes,yes
+64,BitLinear with beta,104,1194,yes,yes,yes
+64,BitLinear with beta,104,1454,yes,yes,yes
+64,BitLinear with beta,104,1603,yes,yes,yes
+64,BitLinear with beta,104,1841,yes,yes,yes
+64,BitLinear with beta,104,1844,yes,yes,yes
+64,BitLinear with beta,104,1876,yes,yes,yes
+64,BitLinear with beta,104,1931,yes,yes,yes
+64,BitLinear with beta,104,2298,yes,yes,yes
+64,BitLinear with beta,104,2953,yes,yes,yes
+64,BitLinear with beta,104,2964,yes,yes,yes
+64,BitLinear with beta,104,2969,yes,yes,yes
+64,BitLinear with beta,104,2998,yes,yes,yes
+64,BitLinear with beta,105,1434,yes,yes,no
+64,BitLinear with beta,105,1462,yes,yes,no
+64,BitLinear with beta,105,1645,yes,yes,no
+64,BitLinear with beta,105,1962,yes,yes,no
+64,BitLinear with beta,105,1985,yes,yes,no
+64,BitLinear with beta,105,1998,yes,yes,no
+64,BitLinear with beta,105,2086,yes,yes,no
+64,BitLinear with beta,105,2177,yes,yes,no
+64,BitLinear with beta,105,2626,yes,yes,no
+64,BitLinear with beta,105,2769,yes,yes,no
+64,BitLinear with beta,105,2909,yes,yes,no
+64,BitLinear with beta,105,2965,yes,yes,no
+64,BitLinear with beta,105,2969,yes,yes,no
+64,BitLinear with beta,105,2970,yes,yes,no
+64,BitLinear with beta,105,2981,yes,yes,no
+64,BitLinear with beta,105,2999,yes,yes,no
+64,BitLinear with beta,106,1411,yes,yes,no
+64,BitLinear with beta,106,1909,yes,yes,no
+64,BitLinear with beta,106,2309,yes,yes,no
+64,BitLinear with beta,106,2326,yes,yes,no
+64,BitLinear with beta,106,2376,yes,yes,no
+64,BitLinear with beta,106,2377,yes,yes,no
+64,BitLinear with beta,106,2466,yes,yes,no
+64,BitLinear with beta,106,2495,yes,yes,no
+64,BitLinear with beta,106,2841,yes,yes,no
+64,BitLinear with beta,106,2893,yes,yes,no
+64,BitLinear with beta,106,2910,yes,yes,no
+64,BitLinear with beta,106,2996,yes,yes,no

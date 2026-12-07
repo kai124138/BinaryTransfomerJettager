@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+"""Recompute the numbers of the tables and the claims listed below from the CSV files in data/, and compare each with
+its expected value.
+
+Each line of output is one claim: PASS or FAIL, a one-line description, and the recomputed value. The script exits
+with a non-zero code if any line fails. It also checks that analysis/tables.md and the tables in README.md are up to date.
+
+usage:  python analysis/check_results.py
+Standard library only.
+"""
+import statistics as st
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import common as C  # noqa: E402
+import make_tables as T  # noqa: E402
+
+ORD, BETA, NOBETA = C.WEIGHTS
+results = []
+
+
+def check(description, ok, detail=''):
+    results.append(bool(ok))
+    print(('PASS  ' if ok else 'FAIL  ') + description + (f': {detail}' if detail != '' else ''))
+
+
+def expect(description, got, expected):
+    check(description, got == expected, f'{got}' if got == expected else f'got {got}, expected {expected}')
+
+
+def title(text):
+    print(f'\n== {text}')
+
+
+runs = C.load_runs()
+checkpoints = C.load_checkpoints()
+designs = C.load_designs()
+built = [d for d in designs if d['built']]
+auc = C.load_auc()
+floor = C.load_floor()
+quantizers = C.load_quantizer_check()
+control = C.load_positive_control()
+stats = T.accuracy_stats(checkpoints, designs)
+
+
+def keys(n, w):
+    return sorted(k for k in checkpoints if k[:2] == (n, w))
+
+
+def mean(n, w, which):
+    return st.mean(stats[(n, w)][which])
+
+
+def of(n, w):
+    """Built designs of one kind of weights at one particle count."""
+    return [d for d in built if (d['particles'], d['weights']) == (n, w)]
+
+
+def estimated(n, w):
+    """(estimated LUTs, validation accuracy, collapsed, seed) of every checkpoint that has an estimate."""
+    return [(c['luts'], c['accuracy'], c['collapsed'], k[2]) for k in keys(n, w) for c in checkpoints[k] if c['luts'] is not None]
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+title('The CSV files agree with each other')
+check('runs.csv lists the same runs as checkpoints.csv, with the same number of checkpoints, last epoch and collapsed flag',
+      sorted(runs) == sorted(checkpoints) and all(
+          (r['saved'], r['last_epoch'], r['collapsed']) == (len(checkpoints[k]), checkpoints[k][-1]['epoch'], C.run_collapsed(checkpoints[k]))
+          for k, r in runs.items()), f'{len(runs)} runs, {sum(len(v) for v in checkpoints.values())} checkpoints')
+check('validation accuracy = correct validation jets / 62,000 in every row of checkpoints.csv and floor_runs.csv',
+      all(c['accuracy'] == c['correct'] / (C.VALIDATION_JETS / 100) for v in list(checkpoints.values()) + list(floor.values()) for c in v))
+check('test accuracy = correct test jets / 260,000 in every built design of fpga_designs.csv',
+      all(d['accuracy'] == 100 * d['correct'] / C.TEST_JETS for d in built), f'{len(built)} designs')
+by_epoch = {k + (c['epoch'],): c for k, v in checkpoints.items() for c in v}
+check('every FPGA design is a saved checkpoint, with the same collapsed flag',
+      all(by_epoch[(d['particles'], d['weights'], d['seed'], d['epoch'])]['collapsed'] == d['collapsed'] for d in designs), f'{len(designs)} designs')
+other = [(d['estimate'], by_epoch[(d['particles'], d['weights'], d['seed'], d['epoch'])]['luts']) for d in designs
+         if d['estimate'] != by_epoch[(d['particles'], d['weights'], d['seed'], d['epoch'])]['luts']]
+check('the estimated LUTs of a design equal those of its checkpoint, except one design where the two records differ by 2 LUTs',
+      len(other) == 1 and abs(other[0][0] - other[0][1]) == 2.0, str(other))
+check('the rows of floor_runs.csv without the floor are the same checkpoints as in checkpoints.csv',
+      all([(c['epoch'], c['correct'], c['collapsed']) for c in v] == [(c['epoch'], c['correct'], c['collapsed']) for c in checkpoints[(32, w, seed)]]
+          for (w, seed, with_floor), v in floor.items() if not with_floor))
+check('every checkpoint in quantizer_check.csv is in checkpoints.csv with the same collapsed flag; only the 37 checkpoints of BitLinear '
+      'without beta at 64 particles were not examined',
+      all(by_epoch[(q['particles'], q['weights'], q['seed'], q['epoch'])]['collapsed'] == q['collapsed'] for q in quantizers)
+      and {k for k in by_epoch if k[:2] != (64, NOBETA)} == {(q['particles'], q['weights'], q['seed'], q['epoch']) for q in quantizers},
+      f'{len(quantizers)} of {len(by_epoch)}')
+
+# ---------------------------------------------------------------------------------------------------------------------
+title('Runs and FPGA designs')
+EXPECTED = ['| 32 | Ordinary | 39 | 41 of 41 |',
+            '| 32 | BitLinear with β | 30 | 39 of 39 |',
+            '| 32 | BitLinear without β | 9 | 10 of 11 (one design crashes Vivado) |',
+            '| 64 | Ordinary | 6 | 7 of 7 |',
+            '| 64 | BitLinear with β | 6 | 8 of 8 |',
+            '| 64 | BitLinear without β | 3 | 5 of 5 |']
+for (n, w), row, expected in zip(C.GROUPS, T.design_rows(checkpoints, designs), EXPECTED):
+    expect(f'runs and designs table, {n} particles, {C.LABEL[w]}', row, expected)
+check('only seeds 101 and up are used', min(k[2] for k in checkpoints) == 101)
+expect('built designs: 90 at 32 particles and 20 at 64', (sum(d['particles'] == 32 for d in built), sum(d['particles'] == 64 for d in built)), (90, 20))
+expect('status: 90 of 91 designs at 32 particles; at 64 particles 15 with ordinary weights and BitLinear with beta, 5 without beta',
+       (sum(d['particles'] == 32 for d in built), sum(d['particles'] == 32 for d in designs), len(of(64, ORD)) + len(of(64, BETA)), len(of(64, NOBETA))),
+       (90, 91, 15, 5))
+missing = [(d['particles'], d['weights'], d['seed'], d['selection']) for d in designs if not d['built']]
+expect('the one design not built: 32 particles, BitLinear without beta, seed 109, most accurate checkpoint under 40k estimated LUTs',
+       missing, [(32, NOBETA, 109, 'most accurate checkpoint under 40k estimated LUTs')])
+check('each run has one design from its most accurate checkpoint and at most one more', all(
+    sum(d['selection'] in C.MOST_ACCURATE for d in designs if (d['particles'], d['weights'], d['seed']) == k) == 1
+    and sum(1 for d in designs if (d['particles'], d['weights'], d['seed']) == k) <= 2 for k in checkpoints))
+chosen = {}
+for k, v in checkpoints.items():
+    small = [c for c in v if c['luts'] is not None and c['luts'] <= 40000]
+    first, second = C.most_accurate(v)['epoch'], C.most_accurate(small)['epoch'] if small else None
+    chosen[k] = {first: 'both'} if first == second else {first: 'most accurate checkpoint'}
+    if second is not None and second != first:
+        chosen[k][second] = 'most accurate checkpoint under 40k estimated LUTs'
+planned = {}
+for d in designs:
+    planned.setdefault((d['particles'], d['weights'], d['seed']), {})[d['epoch']] = d['selection']
+check("the planned designs are each run's most accurate checkpoint and its most accurate one with at most 40,000 estimated LUTs "
+      '(tied checkpoints: fewer estimated LUTs first)', planned == chosen, f'{len(planned)} runs, {len(designs)} designs')
+
+# ---------------------------------------------------------------------------------------------------------------------
+title('Accuracy')
+EXPECTED = ['| 32 | Ordinary | 39 | 1 of 39 | 79.33 ± 0.15 | 78.94 ± 0.13 | 1 |',
+            '| 32 | BitLinear with β | 30 | 5 of 30 | 78.43 ± 0.25 | 78.13 ± 0.22 | 3 |',
+            '| 32 | BitLinear without β | 9 | 9 of 9 | 72.52 ± 0.71 | 72.44 ± 0.66 | 0 |',
+            '| 64 | Ordinary | 6 | 1 of 6 | 81.13 ± 0.10 | 80.83 ± 0.11 | 1 |',
+            '| 64 | BitLinear with β | 6 | 5 of 6 | 80.22 ± 0.36 | 80.03 ± 0.30 | 1 |',
+            '| 64 | BitLinear without β | 3 | 3 of 3 | 75.12 ± 0.65 | 75.04 ± 0.59 | 0 |']
+for (n, w), row, expected in zip(C.GROUPS, T.accuracy_rows(checkpoints, designs), EXPECTED):
+    expect(f'accuracy table, {n} particles, {C.LABEL[w]}', row, expected)
+expect('BitLinear with beta vs ordinary, means over runs',
+       f"{mean(32, BETA, 'validation'):.2f} vs {mean(32, ORD, 'validation'):.2f} % (validation) and {mean(32, BETA, 'test'):.2f} vs "
+       f"{mean(32, ORD, 'test'):.2f} % (test) at 32 particles; {mean(64, BETA, 'validation'):.2f} vs {mean(64, ORD, 'validation'):.2f} % and "
+       f"{mean(64, BETA, 'test'):.2f} vs {mean(64, ORD, 'test'):.2f} % at 64",
+       '78.43 vs 79.33 % (validation) and 78.13 vs 78.94 % (test) at 32 particles; 80.22 vs 81.13 % and 80.03 vs 80.83 % at 64')
+gap_beta = [mean(n, ORD, s) - mean(n, BETA, s) for n in C.PARTICLES for s in ('validation', 'test')]
+gap_nobeta = [mean(n, ORD, s) - mean(n, NOBETA, s) for n in C.PARTICLES for s in ('validation', 'test')]
+expect('with beta 0.8–0.9 points lower, without beta 5.8–6.8 points lower than ordinary (validation and test, 32 and 64 particles)',
+       (f'{min(gap_beta):.1f}–{max(gap_beta):.1f}', f'{min(gap_nobeta):.1f}–{max(gap_nobeta):.1f}'), ('0.8–0.9', '5.8–6.8'))
+check('both kinds of BitLinear are less accurate than ordinary weights at 32 and 64 particles (validation and test means)',
+      all(mean(n, w, s) < mean(n, ORD, s) for n in C.PARTICLES for w in (BETA, NOBETA) for s in ('validation', 'test')))
+expect('collapsed runs whose most accurate checkpoint is from before the collapse: 4 at 32 particles, 2 at 64',
+       tuple(sum(stats[(n, w)]['before'] for w in C.WEIGHTS) for n in C.PARTICLES), (4, 2))
+never = [k[2] for k in keys(64, BETA) if C.run_collapsed(checkpoints[k]) and all(c['collapsed'] for c in checkpoints[k])]
+expect('4 of the 5 collapsed with-beta runs at 64 particles had collapsed attention at every saved checkpoint (seeds)',
+       (never, stats[(64, BETA)]['collapsed']), ([103, 104, 105, 106], 5))
+expect('collapsed runs (32 / 64 particles): without beta 9 of 9 / 3 of 3; with beta 5 of 30 / 5 of 6; ordinary 1 of 39 / 1 of 6',
+       [(stats[(n, w)]['collapsed'], stats[(n, w)]['runs']) for w in (NOBETA, BETA, ORD) for n in C.PARTICLES],
+       [(9, 9), (3, 3), (5, 30), (5, 6), (1, 39), (1, 6)])
+for (n, w), expected in (((32, ORD), '78.94-79.58 %'), ((32, BETA), '77.97-78.88 %'), ((64, ORD), '80.94-81.25 %'), ((64, BETA), '79.83-80.90 %')):
+    v = stats[(n, w)]['validation']
+    expect(f'range of the most accurate checkpoint per run (validation), {n} particles, {C.LABEL[w]}', f'{min(v):.2f}-{max(v):.2f} %', expected)
+gpu = {w: sorted({runs[k]['gpu'] for k in keys(64, w)}) for w in C.WEIGHTS}
+check('at 64 particles all 6 ordinary runs trained on an A100-SXM4 and all 6 with-beta runs on an A100-PCIe; no GPU recorded without beta',
+      len(gpu[ORD]) == 1 and 'SXM4' in gpu[ORD][0] and len(gpu[BETA]) == 1 and 'PCIE' in gpu[BETA][0] and gpu[NOBETA] == ['']
+      and (len(keys(64, ORD)), len(keys(64, BETA))) == (6, 6), str(gpu))
+check('a GPU model is recorded for every run at 32 particles', all(runs[k]['gpu'] for k in runs if k[0] == 32))
+
+# ---------------------------------------------------------------------------------------------------------------------
+title('FPGA designs: accuracy at a given size and latency')
+for n in C.PARTICLES:
+    ordinary, bitlinear = of(n, ORD), of(n, BETA) + of(n, NOBETA)
+    for cost, name in (('luts', 'routed LUTs'), ('latency', 'latency')):
+        pairs = [(b, o) for b in bitlinear for o in ordinary if o[cost] >= b[cost]]
+        check(f'{n} particles: every BitLinear design is less accurate than every ordinary design with at least as many {name}'
+              if cost == 'luts' else f'{n} particles: every BitLinear design is less accurate than every ordinary design with at least as much {name}',
+              pairs and all(b['accuracy'] < o['accuracy'] for b, o in pairs), f'{len(pairs)} pairs')
+# counted the other way round: with-beta designs that have an ordinary design of the same size or smaller
+EXPECTED = {32: dict(have=32, total=39, without_run=28, seed=119, below_least=31), 64: dict(have=7, total=8, without_run=2, seed=101, below_least=6)}
+for n in C.PARTICLES:
+    e, ordinary, beta = EXPECTED[n], of(n, ORD), of(n, BETA)
+    compared = [(b, [o for o in ordinary if o['luts'] <= b['luts']]) for b in beta]
+    compared = [(b, c) for b, c in compared if c]
+    below_best = sum(b['accuracy'] < max(o['accuracy'] for o in c) for b, c in compared)
+    below_least = sum(b['accuracy'] < min(o['accuracy'] for o in c) for b, c in compared)
+    rest = [(b, [o for o in ordinary if o['luts'] <= b['luts'] and o['seed'] != e['seed']]) for b in beta]
+    rest = [(b, c) for b, c in rest if c]
+    expect(f"{n} particles: {e['have']} of {e['total']} with-beta designs have an ordinary design of the same size or smaller, all are below "
+           f"the best of those; without the collapsed ordinary run (seed {e['seed']}) only {e['without_run']} have one",
+           (len(compared), len(beta), below_best, len(rest)), (e['have'], e['total'], e['have'], e['without_run']))
+    check(f'{n} particles: without the collapsed ordinary run, the with-beta designs that still have one are all below the best of those',
+          all(b['accuracy'] < max(o['accuracy'] for o in c) for b, c in rest), f'{len(rest)} designs')
+    expect(f'{n} particles: with-beta designs below even the least accurate ordinary design of the same size or smaller', below_least, e['below_least'])
+    smallest = min(compared, key=lambda bc: bc[0]['luts'])
+    best = max(smallest[1], key=lambda o: o['accuracy'])
+    check(f"{n} particles: the comparison at the smallest size rests on the collapsed ordinary run (seed {e['seed']}), a design with collapsed attention",
+          best['seed'] == e['seed'] and best['collapsed'] and runs[(n, ORD, e['seed'])]['collapsed'], f"{best['luts']} LUTs")
+luts64 = sorted(d['luts'] for d in of(64, BETA))
+check('64 particles: no with-beta design was built between 49k and 186k LUTs',
+      not any(49045 < x < 186301 for x in luts64) and 49045 in luts64 and 186301 in luts64, str(luts64))
+for n, expected in ((32, (7, 19787, 36843, 75.31, 77.73, 3)), (64, (1, 28762, 28762, 79.52, 79.52, 0))):
+    alone = [b for b in of(n, BETA) if not any(o['luts'] <= b['luts'] for o in of(n, ORD))]
+    expect(f'{n} particles: with-beta designs smaller than any ordinary design (number, LUTs from, to, accuracy from, to, collapsed)',
+           (len(alone), min(b['luts'] for b in alone), max(b['luts'] for b in alone), round(min(b['accuracy'] for b in alone), 2),
+            round(max(b['accuracy'] for b in alone), 2), sum(b['collapsed'] for b in alone)), expected)
+expect('32 particles: the smallest ordinary design has 38,350 routed LUTs', min(d['luts'] for d in of(32, ORD)), 38350)
+lat_collapsed = [d['latency'] for d in built if d['collapsed']]
+lat_working = [d['latency'] for d in built if not d['collapsed']]
+expect('latency: designs with collapsed attention 28–41 ns; with working attention 36–156 ns, 2 of these 83 under 50 ns',
+       (round(min(lat_collapsed)), round(max(lat_collapsed)), round(min(lat_working)), round(max(lat_working)), sum(x < 50 for x in lat_working),
+        len(lat_working)), (28, 41, 36, 156, 2, 83))
+periods = [d['period'] for d in built]
+expect('achieved clock period of the 110 built designs: 3.7–7.5 ns', (f'{min(periods):.1f}–{max(periods):.1f}', len(periods)), ('3.7–7.5', 110))
+for n, expected in ((32, ('1.03–1.15', 90)), (64, ('0.99–1.11', 20))):
+    ratio = [d['luts'] / d['estimate'] for d in built if d['particles'] == n]
+    expect(f'{n} particles: routed LUTs / estimated LUTs over the built designs', (f'{min(ratio):.2f}–{max(ratio):.2f}', len(ratio)), expected)
+
+# ---------------------------------------------------------------------------------------------------------------------
+title('Best accuracy at a given size (checkpoints, validation accuracy vs estimated LUTs)')
+for n, first in ((32, 35978), (64, 28426)):
+    luts, accuracy, collapsed, seed = min(estimated(n, ORD))
+    check(f'{n} particles: ordinary checkpoints begin at {first:,} estimated LUTs, a checkpoint with collapsed attention of the collapsed run',
+          round(luts) == first and collapsed and runs[(n, ORD, seed)]['collapsed'], f'{luts:.0f} LUTs, seed {seed}')
+beta64, ord64 = [p[:2] for p in estimated(64, BETA)], [p[:2] for p in estimated(64, ORD)]
+meet = [x for x, a in beta64 if 60000 <= x <= 65000 and a > max(b for l, b in ord64 if l <= x)]
+check('64 particles: the two fronts meet near 60k–65k estimated LUTs (with beta 80.48 % vs ordinary 80.46 %)',
+      meet and round(max(a for x, a in beta64 if x <= max(meet)), 2) == 80.48 and round(max(b for l, b in ord64 if l <= max(meet)), 2) == 80.46,
+      f'{len(meet)} with-beta checkpoints ahead')
+low = sum(p[1] < 60 for g in C.GROUPS for p in C.pareto(estimated(*g)))
+expect('checkpoints on a Pareto front with less than 60 % validation accuracy (outside the plotted range)', low, 5)
+beta32, ord32 = [p[:2] for p in estimated(32, BETA)], [p[:2] for p in estimated(32, ORD)]
+smallest = min(ord32)
+expect('32 particles: best with-beta checkpoint below the smallest ordinary checkpoint, and that ordinary checkpoint [%]',
+       (round(max(a for l, a in beta32 if l < smallest[0]), 2), round(smallest[1], 2)), (78.11, 78.57))
+no_estimate = [k + (c['epoch'],) for k, v in checkpoints.items() for c in v if c['luts'] is None]
+expect('checkpoints without a LUT estimate', no_estimate, [(64, BETA, 102, 2709)])
+
+# ---------------------------------------------------------------------------------------------------------------------
+title('AUC')
+EXPECTED = ['| 32 | Ordinary | 39 | 0.9510 ± 0.0006 | 1 |',
+            '| 32 | BitLinear with β | 29 | 0.9468 ± 0.0011 | 3 |',
+            '| 32 | BitLinear without β | 9 | 0.9165 ± 0.0049 | 0 |',
+            '| 64 | Ordinary | 6 | 0.9577 ± 0.0004 | 1 |',
+            '| 64 | BitLinear with β | 6 | 0.9535 ± 0.0018 | 1 |']
+scored, left_out = T.auc_stats(checkpoints, designs, auc)
+expect('AUC table: kinds of weights scored', list(scored), [g for g in C.GROUPS if g != (64, NOBETA)])
+for (n, w), row, expected in zip(scored, T.auc_rows(checkpoints, designs, auc), EXPECTED):
+    expect(f'AUC table, {n} particles, {C.LABEL[w]}', row, expected)
+raw_ord, raw_beta = [x['raw'] for x in scored[(64, ORD)]], [x['raw'] for x in scored[(64, BETA)]]
+check('raw outputs instead of softmax: at 64 particles the means swap order', st.mean(raw_beta) > st.mean(raw_ord))
+expect('raw outputs at 64 particles, means', f'with β {st.mean(raw_beta):.4f} vs ordinary {st.mean(raw_ord):.4f}', 'with β 0.8960 vs ordinary 0.8831')
+expect('raw outputs at 64 particles, mean ± standard deviation',
+       f'ordinary {st.mean(raw_ord):.4f} ± {st.stdev(raw_ord):.4f}, with beta {st.mean(raw_beta):.4f} ± {st.stdev(raw_beta):.4f}',
+       'ordinary 0.8831 ± 0.0409, with beta 0.8960 ± 0.0212')
+check('the spread between runs of the raw-output AUC at 64 particles is larger than the gap between the two means',
+      min(st.stdev(raw_ord), st.stdev(raw_beta)) > st.mean(raw_beta) - st.mean(raw_ord))
+expect('one scored design does not match its build record and is left out: BitLinear with beta, 32 particles, seed 119, one test jet more',
+       [(e['particles'], e['weights'], e['seed'], e['correct'] - d['correct']) for e, d in left_out], [(32, BETA, 119, 1)])
+check('every other AUC entry matches the stored number of correct jets', sum(not e['matches'] for e in auc) == 1, f'{len(auc)} entries')
+expect('AUC entries: 105 on test (every built design at 32 particles and the 15 with ordinary weights or with beta at 64), 81 on validation',
+       (sum(e['dataset'] == 'test' for e in auc), sum(e['dataset'] == 'test' and e['particles'] == 32 for e in auc),
+        sum(e['dataset'] == 'validation' for e in auc)), (105, 90, 81))
+
+# ---------------------------------------------------------------------------------------------------------------------
+title('Attention collapse')
+all64 = [c['collapsed'] for k in keys(64, NOBETA) for c in checkpoints[k]]
+expect('64 particles without beta: attention collapsed in all 37 saved checkpoints of the 3 runs', (len(keys(64, NOBETA)), len(all64), all(all64)), (3, 37, True))
+last = [r['last_epoch'] for r in runs.values()]
+expect('the last saved checkpoint of a run is between epoch 2,135 and 2,999', (min(last), max(last)), (2135, 2999))
+two = [sum(all(c['collapsed'] for c in checkpoints[k][-2:]) for k in keys(n, w)) for n, w in C.GROUPS]
+expect('counting runs collapsed at their last two saved checkpoints gives the same six counts', two, [stats[g]['collapsed'] for g in C.GROUPS])
+
+# ---------------------------------------------------------------------------------------------------------------------
+title('Quantizers at the query, key and value inputs (SCRAMJet comparison)')
+collapsed = [q for q in quantizers if q['collapsed']]
+working = [q for q in quantizers if not q['collapsed']]
+expect('all query/key/value inputs can only output 0: 244 of 252 checkpoints with collapsed attention, 0 of 906 with working attention',
+       (sum(q['all_zero'] for q in collapsed), len(collapsed), sum(q['all_zero'] for q in working), len(working)), (244, 252, 0, 906))
+others = [(q['particles'], q['weights'], q['seed']) for q in collapsed if not q['all_zero']]
+check('the other 8 collapsed checkpoints: all 7 collapsed checkpoints of one with-beta run at 64 particles (seed 102) and 1 of another run',
+      len(others) == 8 and others.count((64, BETA, 102)) == 7
+      and sum(q['collapsed'] for q in quantizers if (q['particles'], q['weights'], q['seed']) == (64, BETA, 102)) == 7, str(sorted(set(others))))
+expect('checkpoints with a virtual element: 97 of 1,158', (sum(q['virtual'] for q in quantizers), len(quantizers)), (97, 1158))
+
+# ---------------------------------------------------------------------------------------------------------------------
+title("SCRAMJet's floor (32 particles, seeds 101 to 106)")
+EXPECTED = ['| BitLinear without β | 6 of 6 | 6 of 6 |', '| Ordinary | 0 of 6 | 1 of 6 |']
+for name, row, expected in zip(('BitLinear without β', 'Ordinary'), T.floor_rows(floor), EXPECTED):
+    expect(f'floor table, {name} (collapsed runs without / with the floor)', row, expected)
+check('floor comparison: 6 runs with and 6 without the floor for each of the two kinds of weights, seeds 101 to 106',
+      sorted(floor) == sorted((w, s, f) for w in (ORD, NOBETA) for s in range(101, 107) for f in (False, True)), f'{len(floor)} runs')
+with_floor = [c['collapsed'] for (w, s, f), v in floor.items() if w == NOBETA and f for c in v]
+expect('with the floor, attention is collapsed in all 69 saved checkpoints of the six BitLinear-without-beta runs', (len(with_floor), all(with_floor)), (69, True))
+change = [C.most_accurate(floor[(ORD, s, True)])['accuracy'] - C.most_accurate(floor[(ORD, s, False)])['accuracy'] for s in range(101, 107)]
+expect('ordinary weights with the floor: validation accuracy within 0.25 points of the same seed without it (smallest and largest change)',
+       (f'{min(change):+.2f}', f'{max(change):+.2f}', max(abs(x) for x in change) < 0.25), ('-0.24', '+0.02', True))
+expect('runs that are a second attempt: BitLinear without beta with the floor, seeds 101 to 103',
+       sorted(k for k, v in floor.items() if v[0]['restarted']), [(NOBETA, s, True) for s in (101, 102, 103)])
+
+# ---------------------------------------------------------------------------------------------------------------------
+title('Positive control (training mode vs inference mode on the 62,000 validation jets)')
+untouched = [r for r in control if (r['saturation'], r['forced']) == ('SAT_SYM', 'none')]
+expect('checkpoints as trained: none of 6 changes any prediction or attention output between the two modes; 2 of them have collapsed attention',
+       (len(untouched), sum(r['prediction_differs'] + r['attention_differs'] for r in untouched), sum(r['collapsed'] for r in untouched)), (6, 0, 2))
+forced = sorted(r['prediction_differs'] for r in control if (r['saturation'], r['forced']) == ('SAT', 'all query/key/value inputs'))
+expect("SCRAMJet's situation forced into a working checkpoint changes 17,878–28,247 of 62,000 predictions", forced, [17878, 28247])
+same_mode = [r for r in control if (r['saturation'], r['forced']) == ('SAT_SYM', 'all query/key/value inputs')]
+expect('the same zero-width inputs in the saturation mode of this study change no prediction', [r['prediction_differs'] for r in same_mode], [0, 0])
+
+# ---------------------------------------------------------------------------------------------------------------------
+title('Files')
+check('analysis/tables.md is up to date (python analysis/make_tables.py --write)',
+      T.OUTPUT.exists() and T.OUTPUT.read_text(encoding='utf-8') == T.build())
+check('README.md shows the same tables as analysis/tables.md',
+      T.README.read_text(encoding='utf-8') == T.readme_with_tables(T.build()))
+
+print(f'\n{sum(results)} of {len(results)} checks pass' + ('' if all(results) else f'; {len(results) - sum(results)} FAIL'))
+sys.exit(0 if all(results) else 1)

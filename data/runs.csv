@@ -1,0 +1,94 @@
+particles,weights,seed,gpu_model,saved_checkpoints,last_saved_epoch,collapsed
+32,ordinary,101,NVIDIA L4,12,2985,no
+32,ordinary,102,NVIDIA L4,10,2990,no
+32,ordinary,103,NVIDIA L4,4,2986,no
+32,ordinary,104,NVIDIA GeForce RTX 4090,16,2993,no
+32,ordinary,105,NVIDIA GeForce RTX 4090,11,2998,no
+32,ordinary,106,NVIDIA GeForce RTX 4090,13,2998,no
+32,ordinary,107,NVIDIA A10,8,2991,no
+32,ordinary,108,NVIDIA A10,13,2988,no
+32,ordinary,109,NVIDIA A10,10,2997,no
+32,ordinary,110,NVIDIA GeForce RTX 3090,16,2999,no
+32,ordinary,111,NVIDIA GeForce RTX 3090,12,2999,no
+32,ordinary,112,NVIDIA GeForce RTX 3090,11,2993,no
+32,ordinary,113,NVIDIA A10,10,2987,no
+32,ordinary,114,NVIDIA A10,7,2986,no
+32,ordinary,115,NVIDIA A10,9,2986,no
+32,ordinary,116,NVIDIA GeForce RTX 3090,14,2999,no
+32,ordinary,117,NVIDIA GeForce RTX 3090,6,2991,no
+32,ordinary,118,NVIDIA GeForce RTX 3090,12,2996,no
+32,ordinary,119,NVIDIA A10,12,2997,yes
+32,ordinary,120,NVIDIA A10,14,2988,no
+32,ordinary,121,NVIDIA A10,14,2998,no
+32,ordinary,122,NVIDIA L4,13,2992,no
+32,ordinary,123,NVIDIA L4,7,2998,no
+32,ordinary,124,NVIDIA L4,12,2983,no
+32,ordinary,125,NVIDIA A10,12,2981,no
+32,ordinary,126,NVIDIA A10,10,2994,no
+32,ordinary,127,NVIDIA A10,8,2980,no
+32,ordinary,128,NVIDIA GeForce RTX 3090,14,2984,no
+32,ordinary,129,NVIDIA GeForce RTX 3090,17,2999,no
+32,ordinary,130,NVIDIA GeForce RTX 3090,14,2999,no
+32,ordinary,131,NVIDIA L40S,12,2990,no
+32,ordinary,132,NVIDIA L40S,15,2998,no
+32,ordinary,133,NVIDIA L40S,8,2987,no
+32,ordinary,134,NVIDIA A10,18,2997,no
+32,ordinary,135,NVIDIA A10,12,2997,no
+32,ordinary,136,NVIDIA A10,12,2997,no
+32,ordinary,137,NVIDIA A10,4,2988,no
+32,ordinary,138,NVIDIA A10,14,2994,no
+32,ordinary,139,NVIDIA A10,10,2994,no
+32,BitLinear with beta,101,NVIDIA GeForce RTX 3090,13,2986,no
+32,BitLinear with beta,102,NVIDIA GeForce RTX 3090,15,2998,no
+32,BitLinear with beta,103,NVIDIA GeForce RTX 3090,9,2990,yes
+32,BitLinear with beta,104,NVIDIA A10,12,2977,no
+32,BitLinear with beta,105,NVIDIA A10,11,2992,no
+32,BitLinear with beta,106,NVIDIA A10,15,2993,yes
+32,BitLinear with beta,107,NVIDIA L4,24,2974,no
+32,BitLinear with beta,108,NVIDIA L4,12,2992,no
+32,BitLinear with beta,109,NVIDIA L4,15,2998,no
+32,BitLinear with beta,110,NVIDIA A10,10,2993,no
+32,BitLinear with beta,111,NVIDIA A10,13,2978,no
+32,BitLinear with beta,112,NVIDIA A10,11,2996,no
+32,BitLinear with beta,113,NVIDIA GeForce RTX 3090,14,2979,no
+32,BitLinear with beta,114,NVIDIA GeForce RTX 3090,13,2988,yes
+32,BitLinear with beta,115,NVIDIA GeForce RTX 3090,18,2992,no
+32,BitLinear with beta,116,NVIDIA A10,6,2998,no
+32,BitLinear with beta,117,NVIDIA A10,11,2983,no
+32,BitLinear with beta,118,NVIDIA A10,24,2996,no
+32,BitLinear with beta,119,NVIDIA A10,17,2984,no
+32,BitLinear with beta,120,NVIDIA A10,31,2702,no
+32,BitLinear with beta,121,NVIDIA A10,13,2979,yes
+32,BitLinear with beta,122,NVIDIA GeForce RTX 3090,11,2987,no
+32,BitLinear with beta,123,NVIDIA GeForce RTX 3090,7,2991,no
+32,BitLinear with beta,124,NVIDIA GeForce RTX 3090,17,2998,no
+32,BitLinear with beta,125,NVIDIA L4,9,2983,no
+32,BitLinear with beta,126,NVIDIA L4,10,2952,no
+32,BitLinear with beta,127,NVIDIA L4,19,2990,no
+32,BitLinear with beta,128,NVIDIA GeForce RTX 3090,11,2986,no
+32,BitLinear with beta,129,NVIDIA GeForce RTX 3090,11,2993,no
+32,BitLinear with beta,130,NVIDIA GeForce RTX 3090,28,2981,yes
+32,BitLinear without beta,101,NVIDIA A10,14,2840,yes
+32,BitLinear without beta,102,NVIDIA A10,9,2983,yes
+32,BitLinear without beta,103,NVIDIA A10,18,2496,yes
+32,BitLinear without beta,104,NVIDIA GeForce RTX 3090,9,2995,yes
+32,BitLinear without beta,105,NVIDIA GeForce RTX 3090,11,2996,yes
+32,BitLinear without beta,106,NVIDIA GeForce RTX 3090,12,2694,yes
+32,BitLinear without beta,107,NVIDIA GeForce RTX 3090,15,2995,yes
+32,BitLinear without beta,108,NVIDIA GeForce RTX 3090,11,2962,yes
+32,BitLinear without beta,109,NVIDIA GeForce RTX 3090,14,2994,yes
+64,ordinary,101,NVIDIA A100-SXM4-80GB,12,2980,yes
+64,ordinary,102,NVIDIA A100-SXM4-80GB,6,2992,no
+64,ordinary,103,NVIDIA A100-SXM4-80GB,12,2993,no
+64,ordinary,104,NVIDIA A100-SXM4-80GB,12,2991,no
+64,ordinary,105,NVIDIA A100-SXM4-80GB,15,2989,no
+64,ordinary,106,NVIDIA A100-SXM4-80GB,15,2998,no
+64,BitLinear with beta,101,NVIDIA A100-PCIE-40GB,13,2987,no
+64,BitLinear with beta,102,NVIDIA A100-PCIE-40GB,29,2995,yes
+64,BitLinear with beta,103,NVIDIA A100-PCIE-40GB,12,2998,yes
+64,BitLinear with beta,104,NVIDIA A100-PCIE-40GB,15,2998,yes
+64,BitLinear with beta,105,NVIDIA A100-PCIE-40GB,16,2999,yes
+64,BitLinear with beta,106,NVIDIA A100-PCIE-40GB,12,2996,yes
+64,BitLinear without beta,101,,10,2997,yes
+64,BitLinear without beta,102,,16,2135,yes
+64,BitLinear without beta,103,,11,2986,yes

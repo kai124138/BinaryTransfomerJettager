@@ -1,0 +1,15 @@
+particles,weights,seed,epoch,attention_collapsed,saturation_mode,inputs_forced_to_zero_width,jets_attention_output_differs,jets_prediction_differs
+32,ordinary,101,2985,no,SAT_SYM,none,0,0
+32,ordinary,101,2985,no,SAT_SYM,all query/key/value inputs,0,0
+32,ordinary,101,2985,no,SAT,none,61923,4765
+32,ordinary,101,2985,no,SAT,all query/key/value inputs,62000,17878
+32,ordinary,101,2985,no,SAT,60 % of key inputs,62000,4614
+32,ordinary,135,2997,no,SAT_SYM,none,0,0
+32,BitLinear with beta,101,2986,no,SAT_SYM,none,0,0
+32,BitLinear with beta,101,2986,no,SAT_SYM,all query/key/value inputs,0,0
+32,BitLinear with beta,101,2986,no,SAT,none,6935,45
+32,BitLinear with beta,101,2986,no,SAT,all query/key/value inputs,62000,28247
+32,BitLinear with beta,101,2986,no,SAT,60 % of key inputs,62000,5812
+32,BitLinear with beta,107,2974,no,SAT_SYM,none,0,0
+32,BitLinear without beta,104,2995,yes,SAT_SYM,none,0,0
+64,BitLinear with beta,102,2995,yes,SAT_SYM,none,0,0

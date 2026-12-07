@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Draw the three figures from the CSV files in data/ and write them to figures/.
+
+  accuracy_vs_luts.png|pdf           test accuracy vs routed LUTs (log x), one marker per built FPGA design, a dashed line
+                                     through the Pareto designs of each kind of weights; published designs in yellow
+  accuracy_vs_latency.png|pdf        the same designs against latency (linear x)
+  pareto_fronts_checkpoints.png|pdf  validation accuracy vs estimated LUTs: only the Pareto checkpoints of each kind of
+                                     weights (all runs pooled), joined by dashed lines
+  figure_values.txt                  the Pareto fronts, the published points and every plotted point, as text
+
+Left panel 32 particles, right panel 64. Open marker = collapsed attention at that design or checkpoint.
+
+usage:  python analysis/make_figures.py
+Needs matplotlib and mplhep (versions in requirements.txt).
+"""
+import sys
+from pathlib import Path
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt  # noqa: E402
+import mplhep as hep  # noqa: E402
+from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import common as C  # noqa: E402
+
+OUT = C.ROOT / 'figures'
+# kind of weights: (legend text, colour, marker)
+STYLE = {'ordinary': ('Ordinary weights', '#4D4D4D', 'o'),
+         'BitLinear with beta': ('BitLinear with β', '#377EB8', 's'),
+         'BitLinear without beta': ('BitLinear without β', '#D55E00', '^')}
+PUBLISHED_MARKER = {'LEAF': '*', 'JEDI-linear LUT': 'D', 'Transformer': 'P'}
+PUBLISHED_COLOUR = '#E6AB02'
+# The figures are drawn at the size they have on a 13.33 x 7.5 in slide, so these font sizes are the sizes on the slide.
+W_IN, H_IN = 12.4, 4.9
+RC = {'font.size': 15, 'axes.labelsize': 16, 'xtick.labelsize': 14, 'ytick.labelsize': 14, 'legend.fontsize': 14,
+      'axes.linewidth': 1.3, 'xtick.major.size': 7, 'xtick.minor.size': 3.5, 'ytick.major.size': 7,
+      'ytick.minor.size': 3.5, 'xtick.major.width': 1.2, 'ytick.major.width': 1.2}
+SIZE = dict(head=15, s=42, s_star=280, s_pub=130, mlw=1.3, plw=1.5, ms=8, ms_tri=9, ms_star=14, ms_d=8, ms_p=10, mew=1.5, llw=1.5)
+
+
+def legend(fig, published=True):
+    z = SIZE
+    h = [plt.Line2D([], [], marker='o', ls='--', color='#4D4D4D', markersize=z['ms'], lw=z['llw'], label='Ordinary weights'),
+         plt.Line2D([], [], marker='s', ls='--', color='#377EB8', markersize=z['ms'], lw=z['llw'], label='BitLinear with β'),
+         plt.Line2D([], [], marker='^', ls='--', color='#D55E00', markerfacecolor='white', markeredgewidth=z['mew'], markersize=z['ms_tri'],
+                    lw=z['llw'], label='BitLinear without β (all collapsed)'),
+         plt.Line2D([], [], marker='o', ls='', color='#777777', markerfacecolor='white', markeredgewidth=z['mew'], markersize=z['ms'],
+                    label='open: attention collapsed')]
+    p = []
+    if published:
+        p = [plt.Line2D([], [], marker='*', ls='', markerfacecolor=PUBLISHED_COLOUR, markeredgecolor='black', markersize=z['ms_star'],
+                        label='LEAF (published)'),
+             plt.Line2D([], [], marker='D', ls='', markerfacecolor=PUBLISHED_COLOUR, markeredgecolor='black', markersize=z['ms_d'],
+                        label='JEDI-linear LUT (published)'),
+             plt.Line2D([], [], marker='P', ls='', markerfacecolor=PUBLISHED_COLOUR, markeredgecolor='black', markersize=z['ms_p'],
+                        label='Transformer (published)')]
+    fig.legend(handles=h + p, loc='lower center', ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.005), columnspacing=1.2, handletextpad=0.4)
+
+
+def draw_panels(series, fname, xlabel, set_label, ylims, published=None, logx=True, xlim=None, xticks=None):
+    """series[particles][weights] = list of (x, y, collapsed). One dashed Pareto line per kind of weights.
+    published[particles] = list of (model, x, y). Returns the text lines describing what was drawn."""
+    plt.style.use(hep.style.CMS)
+    plt.rcParams.update(RC)
+    z = SIZE
+    fig, axes = plt.subplots(1, 2, figsize=(W_IN, H_IN))
+    fronts, points = [], []
+    for ax, n in zip(axes, C.PARTICLES):
+        for w, (lab, col, mk) in STYLE.items():
+            pts = series[n].get(w, [])
+            if not pts:
+                continue
+            for x, y, collapsed in pts:
+                ax.scatter(x, y, marker=mk, s=z['s'], color='white' if collapsed else col, edgecolors=col, linewidths=z['mlw'], zorder=3)
+                points.append(f"{fname} {n} {w}: {x!r} {y:.4f} {'collapsed' if collapsed else 'working'}")
+            fr = C.pareto(pts)
+            ax.plot([p[0] for p in fr], [p[1] for p in fr], ls='--', lw=z['plw'], color=col, zorder=2)
+            fronts.append(f'{fname} {n} {w}: {len(pts)} points; Pareto '
+                          + ', '.join(f'{p[0]:.0f}:{p[1]:.2f}{"(collapsed)" if p[2] else ""}' for p in fr))
+        if published:
+            for model, x, y in published[n]:
+                mk = PUBLISHED_MARKER[model]
+                ax.scatter(x, y, marker=mk, s=z['s_star'] if mk == '*' else z['s_pub'], color=PUBLISHED_COLOUR, edgecolors='black',
+                           linewidths=z['mlw'], zorder=5)
+        if logx:
+            ax.set_xscale('log')
+        if xlim:
+            ax.set_xlim(*xlim)
+        if xticks:
+            ax.xaxis.set_major_locator(FixedLocator(xticks))
+            ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f'{v / 1000:.0f}k' if v >= 1000 else f'{v:.0f}'))
+            ax.xaxis.set_minor_formatter(NullFormatter())
+        ax.set_ylim(*ylims[n])
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel(f'{set_label} accuracy [%]')
+        hep.label.exp_label(exp='hls4ml LHC Jets', llabel=set_label, rlabel=f'{n} particles', loc=0, fontsize=z['head'], ax=ax)
+    legend(fig, bool(published))
+    f = OUT / fname
+    fig.tight_layout(rect=(0, 0.13, 1, 1), w_pad=2.0)
+    fig.savefig(f, dpi=220)
+    fig.savefig(f.with_suffix('.pdf'), metadata={'CreationDate': None})
+    plt.close(fig)
+    print(f'written: figures/{fname} and .pdf')
+    return fronts, points
+
+
+def main():
+    OUT.mkdir(exist_ok=True)
+    built = [d for d in C.load_designs() if d['built']]
+    checkpoints = C.load_checkpoints()
+    published = C.load_published()
+
+    def per_kind(cost):
+        return {n: {w: [(d[cost], d['accuracy'], d['collapsed']) for d in built if (d['particles'], d['weights']) == (n, w)] for w in C.WEIGHTS}
+                for n in C.PARTICLES}
+
+    def pub(cost):
+        return {n: [(p['model'], p[cost], p['accuracy']) for p in published if p['particles'] == n] for n in C.PARTICLES}
+
+    fronts, points = [], []
+    ylim = {32: (71.0, 80.0), 64: (71.0, 81.5)}
+    f, p = draw_panels(per_kind('luts'), 'accuracy_vs_luts.png', 'Routed LUTs', 'Test', ylim, published=pub('luts'), xlim=(1.5e4, 5e5),
+                       xticks=[2e4, 5e4, 1e5, 2e5, 5e5])
+    fronts += f; points += p
+    f, p = draw_panels(per_kind('latency'), 'accuracy_vs_latency.png', 'Latency [ns]', 'Test', ylim, published=pub('latency'), logx=False,
+                       xlim=(20, 165))
+    fronts += f; points += p
+    # every saved checkpoint that has a LUT estimate, all runs of a kind pooled; only its Pareto front is drawn
+    pooled = {n: {w: [(c['luts'], c['accuracy'], c['collapsed']) for k, v in sorted(checkpoints.items()) if k[:2] == (n, w)
+                      for c in v if c['luts'] is not None] for w in C.WEIGHTS} for n in C.PARTICLES}
+    front = {n: {w: C.pareto(p) for w, p in pooled[n].items()} for n in C.PARTICLES}
+    f, p = draw_panels(front, 'pareto_fronts_checkpoints.png', 'LUTs (compiler estimate)', 'Validation', {32: (60.0, 80.0), 64: (60.0, 82.0)},
+                       xlim=(8e3, 5e5), xticks=[1e4, 2e4, 5e4, 1e5, 2e5, 5e5])
+    fronts += f; points += p
+
+    text = ['# Values drawn in the figures. Written by analysis/make_figures.py from the CSV files in data/.',
+            '# Section 1, Pareto fronts. One line per figure, particle count and kind of weights:',
+            '#   number of plotted points; then the front as x:accuracy, with (collapsed) where attention is collapsed.',
+            '#   x = routed LUTs, latency in ns, or estimated LUTs. In pareto_fronts_checkpoints.png only the front is plotted.']
+    text += fronts
+    text += ['# Section 2, published points (yellow markers): figure, particles, model, x, test accuracy in percent.']
+    for fname, cost in (('accuracy_vs_luts.png', 'luts'), ('accuracy_vs_latency.png', 'latency')):
+        text += [f"{fname} {q['particles']} {q['model']}: {q[cost]!r} {q['accuracy']:.1f}" for q in published]
+    text += ['# Section 3, every plotted point: figure, particles, weights: x, accuracy in percent, attention.']
+    text += points
+    (OUT / 'figure_values.txt').write_text('\n'.join(text) + '\n', encoding='utf-8')
+    print('written: figures/figure_values.txt')
+
+
+if __name__ == '__main__':
+    main()
