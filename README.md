@@ -21,6 +21,8 @@ Every BitLinear design is less accurate than every ordinary-weight design with a
 
 Mean ± std over runs, each at its most accurate checkpoint. Test = bit-exact emulation of the built design.
 
+Collapsed = the attention block gives the same output for every jet. More on that in [collapse.md](collapse.md).
+
 - **Weights:** ordinary = LEAF as released; with β = β·sign(w), β trained; without β = sign(w)
 - **Data:** hls4ml LHC jets, pT, η, φ per particle, 32 or 64 particles
 - **FPGA:** alkaid (latency cutoff 4), Vivado 2023.2, XCU250
