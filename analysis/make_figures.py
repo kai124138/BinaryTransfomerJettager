@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Draw the three figures from the CSV files in data/ and write them to figures/.
+"""Draw the figures from the CSV files in data/ and write them to figures/.
 
   accuracy_vs_luts.png|pdf           test accuracy vs routed LUTs (log x), one marker per built FPGA design, a dashed line
                                      through the Pareto designs of each kind of weights; published designs in yellow
   accuracy_vs_latency.png|pdf        the same designs against latency (linear x)
   pareto_fronts_checkpoints.png|pdf  validation accuracy vs estimated LUTs: only the Pareto checkpoints of each kind of
                                      weights (all runs pooled), joined by dashed lines
-  figure_values.txt                  the Pareto fronts, the published points and every plotted point, as text
+  collapsed_runs.png|pdf             percent of runs whose attention is collapsed at the last saved checkpoint, one bar
+                                     per kind of weights, with the number of runs written above each bar
+  figure_values.txt                  the Pareto fronts, the published points, every plotted point and the bars, as text
 
-Left panel 32 particles, right panel 64. Open marker = collapsed attention at that design or checkpoint.
+Left panel 32 particles, right panel 64. Open marker = collapsed attention at that design or checkpoint (first three).
 
 usage:  python analysis/make_figures.py
 Needs matplotlib and mplhep (versions in requirements.txt).
@@ -106,6 +108,37 @@ def draw_panels(series, fname, xlabel, set_label, ylims, published=None, logx=Tr
     return fronts, points
 
 
+def draw_collapsed_runs(checkpoints, fname='collapsed_runs.png'):
+    """One bar per kind of weights: percent of its runs that are collapsed (attention collapsed at the last saved
+    checkpoint), with 'k of n runs' above the bar. Returns the text lines describing the bars."""
+    plt.style.use(hep.style.CMS)
+    plt.rcParams.update(RC)
+    fig, axes = plt.subplots(1, 2, figsize=(W_IN, H_IN), sharey=True)
+    lines = []
+    for ax, n in zip(axes, C.PARTICLES):
+        for i, (w, (lab, col, _)) in enumerate(STYLE.items()):
+            runs = [v for k, v in sorted(checkpoints.items()) if k[:2] == (n, w)]
+            k = sum(C.run_collapsed(v) for v in runs)
+            percent = 100 * k / len(runs)
+            ax.bar(i, percent, width=0.6, color=col, zorder=3)
+            ax.text(i, percent + 2.5, f'{k} of {len(runs)} runs', ha='center', va='bottom', fontsize=RC['font.size'])
+            lines.append(f'{fname} {n} {w}: {k} of {len(runs)} runs, {percent:.1f} %')
+        ax.set_xticks(range(len(STYLE)))
+        ax.set_xticklabels([lab.replace('BitLinear ', 'BitLinear\n').replace('Ordinary ', 'Ordinary\n') for lab, _, _ in STYLE.values()])
+        ax.tick_params(axis='x', which='both', length=0)
+        ax.set_xlim(-0.6, len(STYLE) - 0.4)
+        ax.set_ylim(0, 115)
+        hep.label.exp_label(exp='hls4ml LHC Jets', llabel='', rlabel=f'{n} particles', loc=0, fontsize=SIZE['head'], ax=ax)
+    axes[0].set_ylabel('Runs with attention collapsed [%]')
+    f = OUT / fname
+    fig.tight_layout(w_pad=2.0)
+    fig.savefig(f, dpi=220)
+    fig.savefig(f.with_suffix('.pdf'), metadata={'CreationDate': None})
+    plt.close(fig)
+    print(f'written: figures/{fname} and .pdf')
+    return lines
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     built = [d for d in C.load_designs() if d['built']]
@@ -145,6 +178,8 @@ def main():
         text += [f"{fname} {q['particles']} {q['model']}: {q[cost]!r} {q['accuracy']:.1f}" for q in published]
     text += ['# Section 3, every plotted point: figure, particles, weights: x, accuracy in percent, attention.']
     text += points
+    text += ['# Section 4, collapsed runs (bars): figure, particles, weights: collapsed runs of all runs, bar height in percent.']
+    text += draw_collapsed_runs(checkpoints)
     (OUT / 'figure_values.txt').write_text('\n'.join(text) + '\n', encoding='utf-8')
     print('written: figures/figure_values.txt')
 

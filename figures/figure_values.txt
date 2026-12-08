@@ -371,3 +371,10 @@ pareto_fronts_checkpoints.png 64 BitLinear without beta: 30045.480625 74.8597 co
 pareto_fronts_checkpoints.png 64 BitLinear without beta: 30530.7225 74.9790 collapsed
 pareto_fronts_checkpoints.png 64 BitLinear without beta: 42264.833750000005 75.0323 collapsed
 pareto_fronts_checkpoints.png 64 BitLinear without beta: 42433.491875 75.8371 collapsed
+# Section 4, collapsed runs (bars): figure, particles, weights: collapsed runs of all runs, bar height in percent.
+collapsed_runs.png 32 ordinary: 1 of 39 runs, 2.6 %
+collapsed_runs.png 32 BitLinear with beta: 5 of 30 runs, 16.7 %
+collapsed_runs.png 32 BitLinear without beta: 9 of 9 runs, 100.0 %
+collapsed_runs.png 64 ordinary: 1 of 6 runs, 16.7 %
+collapsed_runs.png 64 BitLinear with beta: 5 of 6 runs, 83.3 %
+collapsed_runs.png 64 BitLinear without beta: 3 of 3 runs, 100.0 %

@@ -19,7 +19,7 @@ Every BitLinear design is less accurate than every ordinary-weight design with a
 | 64 | BitLinear without β | 3 | 3 of 3 | 75.12 ± 0.65 | 75.04 ± 0.59 | 0 |
 <!-- tables:end -->
 
-Mean ± std over runs, each at its most accurate checkpoint. Test = bit-exact emulation of the built design.
+Mean ± std over runs, each at its most accurate [checkpoint](collapse.md#checkpoints). Test = bit-exact emulation of the built design.
 
 Collapsed = the attention block gives the same output for every jet. More on that in [collapse.md](collapse.md).
 

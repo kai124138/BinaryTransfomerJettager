@@ -12,7 +12,7 @@ python analysis/make_figures.py         # needs the packages in requirements.txt
 |---|---|
 | `check_results.py` | Recomputes the numbers of the tables, and each claim it lists, from the CSV files and compares them with the expected values. Prints one `PASS` or `FAIL` line per claim and exits with an error if any line fails. Also checks that `tables.md` and the accuracy table in the top-level `README.md` are up to date. |
 | `make_tables.py` | Prints four tables as GitHub markdown: runs and FPGA designs, accuracy, AUC, SCRAMJet's floor. With `--write` it also writes them to `analysis/tables.md`, and the accuracy table into the top-level `README.md`. |
-| `make_figures.py` | Writes the three figures to `figures/` as PNG and PDF (`accuracy_vs_luts`, `accuracy_vs_latency`, `pareto_fronts_checkpoints`) and `figures/figure_values.txt`, which lists the Pareto fronts, the published points and every plotted point. |
+| `make_figures.py` | Writes the four figures to `figures/` as PNG and PDF (`accuracy_vs_luts`, `accuracy_vs_latency`, `pareto_fronts_checkpoints`, `collapsed_runs`) and `figures/figure_values.txt`, which lists the Pareto fronts, the published points, every plotted point and the bars. |
 | `common.py` | Reads the CSV files; used by the three scripts. |
 
 Rules the scripts apply:

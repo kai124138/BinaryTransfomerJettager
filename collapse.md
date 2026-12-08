@@ -2,15 +2,20 @@
 
 In some runs the attention block ends up giving the same output for every jet (all 62,000 validation jets), so it carries no information about the jet. A run counts as collapsed if that holds at its last saved checkpoint.
 
-| Particles | Ordinary | BitLinear with β | BitLinear without β |
-|---|---|---|---|
-| 32 | 1 of 39 | 5 of 30 | 9 of 9 |
-| 64 | 1 of 6 | 5 of 6 | 3 of 3 |
+![Runs with attention collapsed](figures/collapsed_runs.png)
 
 - Collapsed designs are fast: 28–41 ns, against 36–156 ns with working attention.
 - In 244 of 252 collapsed checkpoints the quantizers at the query, key and value inputs can only output 0. With working attention: 0 of 906.
 - At 64 particles, ordinary and with β trained on different GPU models.
 - Cause: not known.
+
+## Checkpoints
+
+- A run trains for up to 3,000 epochs and saves a checkpoint whenever the model is on the front of validation accuracy against size (EBOPs, HGQ2's size estimate). That gives 4 to 31 checkpoints per run, 1,195 over the 93 runs.
+- Most accurate checkpoint: behind the accuracy numbers and the first FPGA design.
+- Most accurate checkpoint under 40k estimated LUTs: the second FPGA design.
+- Last saved checkpoint (epoch 2,135 to 2,999): decides whether the run counts as collapsed.
+- In 92 of 93 runs the most accurate checkpoint is saved before the last one, so a run can be scored before it collapsed: 4 runs at 32 particles, 2 at 64.
 
 ## SCRAMJet's floor
 
