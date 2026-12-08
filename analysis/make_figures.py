@@ -34,6 +34,7 @@ STYLE = {'ordinary': ('Ordinary weights', '#4D4D4D', 'o'),
          'BitLinear without beta': ('BitLinear without β', '#D55E00', '^')}
 PUBLISHED_MARKER = {'LEAF': '*', 'JEDI-linear LUT': 'D', 'Transformer': 'P'}
 PUBLISHED_COLOUR = '#E6AB02'
+HEADER = 'LEAF'   # bold text at the top left of every panel: the model all of these designs are
 # The figures are drawn at the size they have on a 13.33 x 7.5 in slide, so these font sizes are the sizes on the slide.
 W_IN, H_IN = 12.4, 4.9
 RC = {'font.size': 15, 'axes.labelsize': 16, 'xtick.labelsize': 14, 'ytick.labelsize': 14, 'legend.fontsize': 14,
@@ -97,7 +98,7 @@ def draw_panels(series, fname, xlabel, set_label, ylims, published=None, logx=Tr
         ax.set_ylim(*ylims[n])
         ax.set_xlabel(xlabel)
         ax.set_ylabel(f'{set_label} accuracy [%]')
-        hep.label.exp_label(exp='hls4ml LHC Jets', llabel=set_label, rlabel=f'{n} particles', loc=0, fontsize=z['head'], ax=ax)
+        hep.label.exp_label(exp=HEADER, llabel=set_label, rlabel=f'{n} particles', loc=0, fontsize=z['head'], ax=ax)
     legend(fig, bool(published))
     f = OUT / fname
     fig.tight_layout(rect=(0, 0.13, 1, 1), w_pad=2.0)
@@ -128,7 +129,7 @@ def draw_collapsed_runs(checkpoints, fname='collapsed_runs.png'):
         ax.tick_params(axis='x', which='both', length=0)
         ax.set_xlim(-0.6, len(STYLE) - 0.4)
         ax.set_ylim(0, 115)
-        hep.label.exp_label(exp='hls4ml LHC Jets', llabel='', rlabel=f'{n} particles', loc=0, fontsize=SIZE['head'], ax=ax)
+        hep.label.exp_label(exp=HEADER, llabel='', rlabel=f'{n} particles', loc=0, fontsize=SIZE['head'], ax=ax)
     axes[0].set_ylabel('Runs with attention collapsed [%]')
     f = OUT / fname
     fig.tight_layout(w_pad=2.0)
