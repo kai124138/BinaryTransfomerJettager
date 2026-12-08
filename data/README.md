@@ -73,3 +73,10 @@ Numbers as published, not rebuilt here; the LUT counts of LEAF and the transform
 
 - `model`, `particles`, `test_accuracy_percent`, `luts`, `latency_ns`: the plotted values.
 - `device`, `flow`: FPGA and build flow; `flow` is empty where it is not known from the source. `source`: paper and table. `note`: remarks.
+
+## earlier_hgq2_auc.csv: the transformer trained with HGQ2, before LEAF (60 rows)
+
+One row per training run: 4 particle counts (8, 16, 32, 64) × 5 precisions × 3 seeds. Copied from this repository's earlier contents (commit `4c08c0e`, `results/pre_conference/auc_per_seed.csv`); only the column names were changed.
+
+- `precision`: `FP32` = floating point; `W8A8` = 8-bit weights and activations; `W1A8`, `W1A6`, `W1A4` = binary weights with 8-, 6- and 4-bit activations.
+- `macro_auc`: mean of the five one-vs-rest AUCs on the 260,000 test jets. `auc_gluon`, `auc_quark`, `auc_W`, `auc_Z`, `auc_top`: the five AUCs.

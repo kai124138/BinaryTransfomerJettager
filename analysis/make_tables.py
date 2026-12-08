@@ -5,9 +5,10 @@
   accuracy                validation and test accuracy per kind of weights, with the number of collapsed runs
   AUC                     macro AUC on the test set
   SCRAMJet's floor        collapsed runs with and without the floor on the attention activations
+  earlier                 macro AUC of the transformer trained with HGQ2, before LEAF
 
 usage:  python analysis/make_tables.py            print the tables
-        python analysis/make_tables.py --write    also write them to analysis/tables.md, and the accuracy table into README.md
+        python analysis/make_tables.py --write    also write them to analysis/tables.md, and two of them into README.md
 Standard library only.
 """
 import re
@@ -20,7 +21,10 @@ import common as C  # noqa: E402
 
 OUTPUT = Path(__file__).resolve().parent / 'tables.md'
 README = Path(__file__).resolve().parent.parent / 'README.md'
-START, END = '<!-- tables:start -->', '<!-- tables:end -->'   # the accuracy table sits between these two lines of README.md
+# README.md holds two of the tables, each between a pair of marker lines: (markers, first and last heading of its section)
+START, END = '<!-- tables:start -->', '<!-- tables:end -->'
+README_TABLES = (((START, END), ('## Accuracy', '## AUC')),
+                 (('<!-- earlier:start -->', '<!-- earlier:end -->'), ('## Earlier', None)))
 
 
 def mean_std(values, digits=2):
@@ -115,6 +119,10 @@ def floor_rows(floor):
             for w in ('BitLinear without beta', 'ordinary')]
 
 
+def earlier_rows(earlier):
+    return [f'| {n} | ' + ' | '.join(mean_std(earlier[(n, p)], 4) for p in C.PRECISIONS) + ' |' for n in C.EARLIER_PARTICLES]
+
+
 def build():
     """The whole text of analysis/tables.md."""
     checkpoints, designs, auc, floor = C.load_checkpoints(), C.load_designs(), C.load_auc(), C.load_floor()
@@ -150,18 +158,24 @@ def build():
           'Runs collapsed at the last saved checkpoint:', '',
           '| Weights | Without the floor | With the floor |', '|---|---|---|']
     t += floor_rows(floor)
+    t += ['', '## Earlier: transformer trained with HGQ2', '',
+          'Before LEAF. Macro AUC on the 260,000 test jets, mean ± standard deviation over 3 seeds. FP32 = floating point; W8A8 = 8-bit '
+          'weights and activations; W1A8, W1A6, W1A4 = binary weights with 8-, 6- and 4-bit activations.', '',
+          '| Particles | ' + ' | '.join(C.PRECISIONS) + ' |', '|---|' + '---|' * len(C.PRECISIONS)]
+    t += earlier_rows(C.load_earlier())
     return '\n'.join(t) + '\n'
 
 
 def readme_with_tables(text):
-    """The text of the top-level README.md with the accuracy table of `text` (the text of tables.md) between its two
-    marker lines."""
+    """The text of the top-level README.md with the accuracy table and the earlier-results table of `text` (the text of
+    tables.md), each between its pair of marker lines."""
     readme = README.read_text(encoding='utf-8')
-    head, rest = readme.split(START)
-    tail = rest.split(END)[1]
-    section = text[text.index('## Accuracy'):text.index('## AUC')]
-    table = '\n'.join(line for line in section.splitlines() if line.startswith('|'))
-    return f'{head}{START}\n{table}\n{END}{tail}'
+    for (start, end), (first, last) in README_TABLES:
+        section = text[text.index(first):text.index(last) if last else len(text)]
+        table = '\n'.join(line for line in section.splitlines() if line.startswith('|'))
+        head, rest = readme.split(start)
+        readme = f'{head}{start}\n{table}\n{end}{rest.split(end)[1]}'
+    return readme
 
 
 def main():
@@ -171,7 +185,7 @@ def main():
     if sys.argv[1:] == ['--write']:
         OUTPUT.write_text(text, encoding='utf-8')
         README.write_text(readme_with_tables(text), encoding='utf-8')
-        print(f'\nwritten: analysis/{OUTPUT.name} and the accuracy table in {README.name}', file=sys.stderr)
+        print(f'\nwritten: analysis/{OUTPUT.name} and the two tables in {README.name}', file=sys.stderr)
 
 
 if __name__ == '__main__':

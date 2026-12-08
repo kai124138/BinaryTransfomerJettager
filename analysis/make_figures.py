@@ -8,13 +8,19 @@
                                      weights (all runs pooled), joined by dashed lines
   collapsed_runs.png|pdf             percent of runs whose attention is collapsed at the last saved checkpoint, one bar
                                      per kind of weights, with the number of runs written above each bar
-  figure_values.txt                  the Pareto fronts, the published points, every plotted point and the bars, as text
+  earlier_hgq2_auc.png|pdf           the earlier study (a transformer trained with HGQ2, before LEAF): macro AUC on the
+                                     test set vs number of particles, one line per precision, mean and standard
+                                     deviation over 3 seeds
+  figure_values.txt                  the Pareto fronts, the published points, every plotted point, the bars and the
+                                     earlier study's points, as text
 
-Left panel 32 particles, right panel 64. Open marker = collapsed attention at that design or checkpoint (first three).
+Left panel 32 particles, right panel 64 (first four). Open marker = collapsed attention at that design or checkpoint
+(first three).
 
 usage:  python analysis/make_figures.py
 Needs matplotlib and mplhep (versions in requirements.txt).
 """
+import statistics
 import sys
 from pathlib import Path
 
@@ -140,6 +146,45 @@ def draw_collapsed_runs(checkpoints, fname='collapsed_runs.png'):
     return lines
 
 
+# precision of the earlier study: (legend text, colour, marker)
+EARLIER_STYLE = {'FP32': ('FP32 (floating point)', '#4D4D4D', 'o'),
+                 'W8A8': ('W8A8 (8-bit weights)', '#377EB8', 's'),
+                 'W1A8': ('W1A8 (binary weights)', '#D55E00', '^'),
+                 'W1A6': ('W1A6', '#E6AB02', 'D'),
+                 'W1A4': ('W1A4', '#984EA3', 'v')}
+
+
+def draw_earlier(earlier, fname='earlier_hgq2_auc.png'):
+    """One line per precision: mean macro AUC over the seeds against the number of particles, error bar = standard
+    deviation over the seeds. Returns the text lines describing the points."""
+    plt.style.use(hep.style.CMS)
+    plt.rcParams.update(RC)
+    fig, ax = plt.subplots(figsize=(6.6, 4.9))
+    lines = []
+    for p in C.PRECISIONS:
+        lab, col, mk = EARLIER_STYLE[p]
+        mean = [statistics.mean(earlier[(n, p)]) for n in C.EARLIER_PARTICLES]
+        std = [statistics.stdev(earlier[(n, p)]) for n in C.EARLIER_PARTICLES]
+        ax.errorbar(C.EARLIER_PARTICLES, mean, yerr=std, marker=mk, ms=SIZE['ms'], lw=SIZE['plw'], color=col, capsize=3, label=lab)
+        lines += [f'{fname} {n} {p}: {m:.4f} +- {s:.4f}' for n, m, s in zip(C.EARLIER_PARTICLES, mean, std)]
+    ax.set_xscale('log', base=2)
+    ax.xaxis.set_major_locator(FixedLocator(C.EARLIER_PARTICLES))
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f'{v:.0f}'))
+    ax.xaxis.set_minor_locator(FixedLocator([]))
+    ax.set_xlim(6.5, 80)
+    ax.set_xlabel('Particles')
+    ax.set_ylabel('Macro AUC')
+    ax.legend(loc='upper left', frameon=False, fontsize=RC['legend.fontsize'] - 2)
+    hep.label.exp_label(exp='Transformer', llabel='Test', rlabel='HGQ2', loc=0, fontsize=SIZE['head'], ax=ax)
+    f = OUT / fname
+    fig.tight_layout()
+    fig.savefig(f, dpi=220)
+    fig.savefig(f.with_suffix('.pdf'), metadata={'CreationDate': None})
+    plt.close(fig)
+    print(f'written: figures/{fname} and .pdf')
+    return lines
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     built = [d for d in C.load_designs() if d['built']]
@@ -181,6 +226,8 @@ def main():
     text += points
     text += ['# Section 4, collapsed runs (bars): figure, particles, weights: collapsed runs of all runs, bar height in percent.']
     text += draw_collapsed_runs(checkpoints)
+    text += ['# Section 5, earlier study (transformer trained with HGQ2): figure, particles, precision: mean +- standard deviation of the macro AUC over 3 seeds.']
+    text += draw_earlier(C.load_earlier())
     (OUT / 'figure_values.txt').write_text('\n'.join(text) + '\n', encoding='utf-8')
     print('written: figures/figure_values.txt')
 

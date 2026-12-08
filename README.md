@@ -27,6 +27,23 @@ Collapsed = the attention block gives the same output for every jet. More on tha
 - **Data:** hls4ml LHC jets, pT, η, φ per particle, 32 or 64 particles
 - **FPGA:** alkaid (latency cutoff 4), Vivado 2023.2, XCU250
 
+## Earlier results
+
+Before LEAF: a transformer trained with HGQ2 (2 encoder blocks, width 32, 4 heads), with floating-point, 8-bit and binary weights. Macro AUC on the 260,000 test jets, mean ± std over 3 seeds.
+
+<img src="figures/earlier_hgq2_auc.png" width="520" alt="Macro AUC against number of particles for the transformer trained with HGQ2">
+
+<!-- earlier:start -->
+| Particles | FP32 | W8A8 | W1A8 | W1A6 | W1A4 |
+|---|---|---|---|---|---|
+| 8 | 0.8864 ± 0.0005 | 0.8862 ± 0.0009 | 0.8712 ± 0.0016 | 0.8689 ± 0.0020 | 0.8534 ± 0.0012 |
+| 16 | 0.9128 ± 0.0013 | 0.9124 ± 0.0014 | 0.8956 ± 0.0002 | 0.8910 ± 0.0009 | 0.8693 ± 0.0021 |
+| 32 | 0.9374 ± 0.0017 | 0.9358 ± 0.0011 | 0.9052 ± 0.0079 | 0.9022 ± 0.0009 | 0.8833 ± 0.0013 |
+| 64 | 0.9486 ± 0.0012 | 0.9448 ± 0.0011 | 0.9121 ± 0.0116 | 0.9136 ± 0.0061 | 0.9073 ± 0.0009 |
+<!-- earlier:end -->
+
+W1 = binary weights; A8, A6, A4 = activation bits. Code and the rest of those results: [the earlier tree](https://github.com/kai124138/BinaryTransfomerJettager/tree/4c08c0e9e020a88ec5b368226884074f15c10131).
+
 ## Contents
 
 | | |

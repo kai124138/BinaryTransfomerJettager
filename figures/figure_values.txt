@@ -378,3 +378,24 @@ collapsed_runs.png 32 BitLinear without beta: 9 of 9 runs, 100.0 %
 collapsed_runs.png 64 ordinary: 1 of 6 runs, 16.7 %
 collapsed_runs.png 64 BitLinear with beta: 5 of 6 runs, 83.3 %
 collapsed_runs.png 64 BitLinear without beta: 3 of 3 runs, 100.0 %
+# Section 5, earlier study (transformer trained with HGQ2): figure, particles, precision: mean +- standard deviation of the macro AUC over 3 seeds.
+earlier_hgq2_auc.png 8 FP32: 0.8864 +- 0.0005
+earlier_hgq2_auc.png 16 FP32: 0.9128 +- 0.0013
+earlier_hgq2_auc.png 32 FP32: 0.9374 +- 0.0017
+earlier_hgq2_auc.png 64 FP32: 0.9486 +- 0.0012
+earlier_hgq2_auc.png 8 W8A8: 0.8862 +- 0.0009
+earlier_hgq2_auc.png 16 W8A8: 0.9124 +- 0.0014
+earlier_hgq2_auc.png 32 W8A8: 0.9358 +- 0.0011
+earlier_hgq2_auc.png 64 W8A8: 0.9448 +- 0.0011
+earlier_hgq2_auc.png 8 W1A8: 0.8712 +- 0.0016
+earlier_hgq2_auc.png 16 W1A8: 0.8956 +- 0.0002
+earlier_hgq2_auc.png 32 W1A8: 0.9052 +- 0.0079
+earlier_hgq2_auc.png 64 W1A8: 0.9121 +- 0.0116
+earlier_hgq2_auc.png 8 W1A6: 0.8689 +- 0.0020
+earlier_hgq2_auc.png 16 W1A6: 0.8910 +- 0.0009
+earlier_hgq2_auc.png 32 W1A6: 0.9022 +- 0.0009
+earlier_hgq2_auc.png 64 W1A6: 0.9136 +- 0.0061
+earlier_hgq2_auc.png 8 W1A4: 0.8534 +- 0.0012
+earlier_hgq2_auc.png 16 W1A4: 0.8693 +- 0.0021
+earlier_hgq2_auc.png 32 W1A4: 0.8833 +- 0.0013
+earlier_hgq2_auc.png 64 W1A4: 0.9073 +- 0.0009

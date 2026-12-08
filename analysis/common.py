@@ -15,6 +15,9 @@ GROUPS = [(n, w) for n in PARTICLES for w in WEIGHTS]
 LABEL = {'ordinary': 'Ordinary', 'BitLinear with beta': 'BitLinear with β', 'BitLinear without beta': 'BitLinear without β'}
 MOST_ACCURATE = ('most accurate checkpoint', 'both')
 VALIDATION_JETS = 62000
+# The earlier study (a transformer trained with HGQ2, before LEAF): particle counts and precisions, in table order.
+EARLIER_PARTICLES = (8, 16, 32, 64)
+PRECISIONS = ('FP32', 'W8A8', 'W1A8', 'W1A6', 'W1A4')
 TEST_JETS = 260000
 
 
@@ -100,6 +103,14 @@ def load_positive_control():
 def load_published():
     return [dict(model=r['model'], particles=int(r['particles']), accuracy=float(r['test_accuracy_percent']), luts=int(r['luts']),
                  latency=float(r['latency_ns']), device=r['device'], flow=r['flow'], source=r['source']) for r in rows('published_points.csv')]
+
+
+def load_earlier():
+    """{(particles, precision): [macro AUC of each seed]} from earlier_hgq2_auc.csv."""
+    out = {}
+    for r in rows('earlier_hgq2_auc.csv'):
+        out.setdefault((int(r['particles']), r['precision']), []).append(float(r['macro_auc']))
+    return out
 
 
 def most_accurate(checkpoints):

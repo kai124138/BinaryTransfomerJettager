@@ -3,7 +3,7 @@
 its expected value.
 
 Each line of output is one claim: PASS or FAIL, a one-line description, and the recomputed value. The script exits
-with a non-zero code if any line fails. It also checks that analysis/tables.md and the accuracy table in README.md are up to date.
+with a non-zero code if any line fails. It also checks that analysis/tables.md and the two tables in README.md are up to date.
 
 usage:  python analysis/check_results.py
 Standard library only.
@@ -302,10 +302,21 @@ same_mode = [r for r in control if (r['saturation'], r['forced']) == ('SAT_SYM',
 expect('the same zero-width inputs in the saturation mode of this study change no prediction', [r['prediction_differs'] for r in same_mode], [0, 0])
 
 # ---------------------------------------------------------------------------------------------------------------------
+title('Earlier: transformer trained with HGQ2, before LEAF (macro AUC, test)')
+earlier = C.load_earlier()
+expect('60 runs: 4 particle counts x 5 precisions x 3 seeds', (len(earlier), sorted({len(v) for v in earlier.values()})), (20, [3]))
+EARLIER = {8: '0.8864 ± 0.0005 | 0.8862 ± 0.0009 | 0.8712 ± 0.0016 | 0.8689 ± 0.0020 | 0.8534 ± 0.0012',
+           16: '0.9128 ± 0.0013 | 0.9124 ± 0.0014 | 0.8956 ± 0.0002 | 0.8910 ± 0.0009 | 0.8693 ± 0.0021',
+           32: '0.9374 ± 0.0017 | 0.9358 ± 0.0011 | 0.9052 ± 0.0079 | 0.9022 ± 0.0009 | 0.8833 ± 0.0013',
+           64: '0.9486 ± 0.0012 | 0.9448 ± 0.0011 | 0.9121 ± 0.0116 | 0.9136 ± 0.0061 | 0.9073 ± 0.0009'}
+for n, row in zip(C.EARLIER_PARTICLES, T.earlier_rows(earlier)):
+    expect(f'earlier table, {n} particles (FP32, W8A8, W1A8, W1A6, W1A4)', row, f'| {n} | {EARLIER[n]} |')
+
+# ---------------------------------------------------------------------------------------------------------------------
 title('Files')
 check('analysis/tables.md is up to date (python analysis/make_tables.py --write)',
       T.OUTPUT.exists() and T.OUTPUT.read_text(encoding='utf-8') == T.build())
-check('README.md shows the same accuracy table as analysis/tables.md',
+check('README.md shows the same accuracy table and earlier-results table as analysis/tables.md',
       T.README.read_text(encoding='utf-8') == T.readme_with_tables(T.build()))
 
 print(f'\n{sum(results)} of {len(results)} checks pass' + ('' if all(results) else f'; {len(results) - sum(results)} FAIL'))
