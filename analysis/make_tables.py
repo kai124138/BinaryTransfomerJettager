@@ -5,10 +5,11 @@
   accuracy                validation and test accuracy per kind of weights, with the number of collapsed runs
   AUC                     macro AUC on the test set
   SCRAMJet's floor        collapsed runs with and without the floor on the attention activations
+  collapsed designs       LUTs, DSPs, latency and test accuracy of the FPGA designs with collapsed attention
   earlier                 macro AUC of the transformer trained with HGQ2, before LEAF
 
 usage:  python analysis/make_tables.py            print the tables
-        python analysis/make_tables.py --write    also write them to analysis/tables.md, and two of them into README.md
+        python analysis/make_tables.py --write    also write them to analysis/tables.md, and some of them into README.md and collapse.md
 Standard library only.
 """
 import re
@@ -20,11 +21,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
 
 OUTPUT = Path(__file__).resolve().parent / 'tables.md'
-README = Path(__file__).resolve().parent.parent / 'README.md'
-# README.md holds two of the tables, each between a pair of marker lines: (markers, first and last heading of its section)
-START, END = '<!-- tables:start -->', '<!-- tables:end -->'
-README_TABLES = (((START, END), ('## Accuracy', '## AUC')),
-                 (('<!-- earlier:start -->', '<!-- earlier:end -->'), ('## Earlier', None)))
+ROOT = Path(__file__).resolve().parent.parent
+README = ROOT / 'README.md'
+COLLAPSE = ROOT / 'collapse.md'
+# Pages that show some of the tables. Each table sits between a pair of marker lines, '<!-- NAME:start -->' and
+# '<!-- NAME:end -->'; it is the table of the section of tables.md with the given heading.
+PAGES = {README: (('tables', '## Accuracy'), ('earlier', '## Earlier: transformer trained with HGQ2')),
+         COLLAPSE: (('collapsed-summary', '## FPGA designs with collapsed and with working attention'),
+                    ('collapsed-designs', '## Every FPGA design with collapsed attention'))}
 
 
 def mean_std(values, digits=2):
@@ -119,6 +123,36 @@ def floor_rows(floor):
             for w in ('BitLinear without beta', 'ordinary')]
 
 
+def span(values, fmt):
+    """'low–high' of the values, or the one value."""
+    low, high = format(min(values), fmt), format(max(values), fmt)
+    return low if low == high else f'{low}–{high}'
+
+
+def collapsed_summary_rows(designs):
+    """Per (particles, weights): the built designs with collapsed attention, then those with working attention."""
+    rows = []
+    for n, w in C.GROUPS:
+        for collapsed in (True, False):
+            g = [d for d in designs if d['built'] and (d['particles'], d['weights'], d['collapsed']) == (n, w, collapsed)]
+            if g:
+                rows.append(f"| {n} | {C.LABEL[w]} | {'collapsed' if collapsed else 'working'} | {len(g)} | "
+                            f"{span([d['luts'] for d in g], ',d')} | {span([d['dsps'] for d in g], 'd')} | "
+                            f"{span([d['latency'] for d in g], '.0f')} | {span([d['accuracy'] for d in g], '.2f')} |")
+    return rows
+
+
+CHECKPOINT = {'most accurate checkpoint': 'most accurate', 'most accurate checkpoint under 40k estimated LUTs': 'under 40k', 'both': 'both'}
+
+
+def collapsed_design_rows(designs):
+    """Every built design with collapsed attention, by particles, kind of weights and routed LUTs."""
+    g = sorted((d for d in designs if d['built'] and d['collapsed']),
+               key=lambda d: (d['particles'], C.WEIGHTS.index(d['weights']), d['luts']))
+    return [f"| {d['particles']} | {C.LABEL[d['weights']]} | {d['seed']} | {d['epoch']} | {CHECKPOINT[d['selection']]} | {d['luts']:,} | "
+            f"{d['dsps']} | {d['latency']:.1f} | {d['period']:.2f} | {d['accuracy']:.2f} |" for d in g]
+
+
 def earlier_rows(earlier):
     return [f'| {n} | ' + ' | '.join(mean_std(earlier[(n, p)], 4) for p in C.PRECISIONS) + ' |' for n in C.EARLIER_PARTICLES]
 
@@ -158,6 +192,15 @@ def build():
           'Runs collapsed at the last saved checkpoint:', '',
           '| Weights | Without the floor | With the floor |', '|---|---|---|']
     t += floor_rows(floor)
+    t += ['', '## FPGA designs with collapsed and with working attention', '',
+          'Built designs, by the attention of the checkpoint each was built from. Ranges over the designs.', '',
+          '| Particles | Weights | Attention | Designs | Routed LUTs | DSPs | Latency [ns] | Test accuracy [%] |', '|---|---|---|---|---|---|---|---|']
+    t += collapsed_summary_rows(designs)
+    t += ['', '## Every FPGA design with collapsed attention', '',
+          'Checkpoint: the most accurate one of its run, the most accurate one under 40k estimated LUTs, or both.', '',
+          '| Particles | Weights | Seed | Epoch | Checkpoint | Routed LUTs | DSPs | Latency [ns] | Clock [ns] | Test accuracy [%] |',
+          '|---|---|---|---|---|---|---|---|---|---|']
+    t += collapsed_design_rows(designs)
     t += ['', '## Earlier: transformer trained with HGQ2', '',
           'Before LEAF. Macro AUC on the 260,000 test jets, mean ± standard deviation over 3 seeds. FP32 = floating point; W8A8 = 8-bit '
           'weights and activations; W1A8, W1A6, W1A4 = binary weights with 8-, 6- and 4-bit activations.', '',
@@ -166,16 +209,17 @@ def build():
     return '\n'.join(t) + '\n'
 
 
-def readme_with_tables(text):
-    """The text of the top-level README.md with the accuracy table and the earlier-results table of `text` (the text of
-    tables.md), each between its pair of marker lines."""
-    readme = README.read_text(encoding='utf-8')
-    for (start, end), (first, last) in README_TABLES:
-        section = text[text.index(first):text.index(last) if last else len(text)]
+def page_with_tables(page, text):
+    """The text of `page` (README.md or collapse.md) with its tables taken from `text` (the text of tables.md), each
+    between its pair of marker lines."""
+    out = page.read_text(encoding='utf-8')
+    for name, heading in PAGES[page]:
+        section = text[text.index(heading + '\n'):].split('\n## ')[0]
         table = '\n'.join(line for line in section.splitlines() if line.startswith('|'))
-        head, rest = readme.split(start)
-        readme = f'{head}{start}\n{table}\n{end}{rest.split(end)[1]}'
-    return readme
+        start, end = f'<!-- {name}:start -->', f'<!-- {name}:end -->'
+        head, rest = out.split(start)
+        out = f'{head}{start}\n{table}\n{end}{rest.split(end)[1]}'
+    return out
 
 
 def main():
@@ -184,8 +228,9 @@ def main():
     sys.stdout.write(text)
     if sys.argv[1:] == ['--write']:
         OUTPUT.write_text(text, encoding='utf-8')
-        README.write_text(readme_with_tables(text), encoding='utf-8')
-        print(f'\nwritten: analysis/{OUTPUT.name} and the two tables in {README.name}', file=sys.stderr)
+        for page in PAGES:
+            page.write_text(page_with_tables(page, text), encoding='utf-8')
+        print(f'\nwritten: analysis/{OUTPUT.name} and the tables in ' + ', '.join(q.name for q in PAGES), file=sys.stderr)
 
 
 if __name__ == '__main__':

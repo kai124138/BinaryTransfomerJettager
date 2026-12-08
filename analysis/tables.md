@@ -57,6 +57,57 @@ At least 1 fraction bit on the attention activations; 32 particles, seeds 101 to
 | BitLinear without β | 6 of 6 | 6 of 6 |
 | Ordinary | 0 of 6 | 1 of 6 |
 
+## FPGA designs with collapsed and with working attention
+
+Built designs, by the attention of the checkpoint each was built from. Ranges over the designs.
+
+| Particles | Weights | Attention | Designs | Routed LUTs | DSPs | Latency [ns] | Test accuracy [%] |
+|---|---|---|---|---|---|---|---|
+| 32 | Ordinary | collapsed | 1 | 38,350 | 0 | 40 | 78.44 |
+| 32 | Ordinary | working | 40 | 42,580–322,908 | 0–143 | 51–135 | 78.44–79.22 |
+| 32 | BitLinear with β | collapsed | 5 | 26,049–40,002 | 0 | 31–39 | 77.23–77.89 |
+| 32 | BitLinear with β | working | 34 | 19,787–352,324 | 0–491 | 36–134 | 75.31–78.60 |
+| 32 | BitLinear without β | collapsed | 10 | 22,541–50,639 | 0 | 28–39 | 71.57–73.41 |
+| 64 | Ordinary | collapsed | 1 | 30,482 | 0 | 35 | 80.17 |
+| 64 | Ordinary | working | 6 | 84,767–383,668 | 0 | 70–156 | 80.65–80.95 |
+| 64 | BitLinear with β | collapsed | 5 | 37,238–49,045 | 0 | 34–41 | 79.66–79.99 |
+| 64 | BitLinear with β | working | 3 | 28,762–390,869 | 0–309 | 37–135 | 79.52–80.61 |
+| 64 | BitLinear without β | collapsed | 5 | 31,964–51,234 | 0 | 30–34 | 71.86–75.70 |
+
+## Every FPGA design with collapsed attention
+
+Checkpoint: the most accurate one of its run, the most accurate one under 40k estimated LUTs, or both.
+
+| Particles | Weights | Seed | Epoch | Checkpoint | Routed LUTs | DSPs | Latency [ns] | Clock [ns] | Test accuracy [%] |
+|---|---|---|---|---|---|---|---|---|---|
+| 32 | Ordinary | 119 | 2896 | under 40k | 38,350 | 0 | 39.8 | 4.42 | 78.44 |
+| 32 | BitLinear with β | 103 | 2485 | under 40k | 26,049 | 0 | 31.3 | 3.91 | 77.23 |
+| 32 | BitLinear with β | 106 | 1964 | under 40k | 26,692 | 0 | 33.0 | 4.13 | 77.73 |
+| 32 | BitLinear with β | 121 | 979 | under 40k | 33,395 | 0 | 35.0 | 4.37 | 77.54 |
+| 32 | BitLinear with β | 130 | 772 | both | 39,710 | 0 | 34.1 | 4.26 | 77.78 |
+| 32 | BitLinear with β | 114 | 967 | both | 40,002 | 0 | 39.1 | 4.34 | 77.89 |
+| 32 | BitLinear without β | 108 | 2409 | both | 22,541 | 0 | 27.9 | 3.99 | 72.83 |
+| 32 | BitLinear without β | 101 | 1242 | both | 25,465 | 0 | 31.3 | 3.91 | 71.88 |
+| 32 | BitLinear without β | 102 | 2471 | both | 25,529 | 0 | 32.7 | 4.09 | 72.86 |
+| 32 | BitLinear without β | 104 | 1012 | both | 38,041 | 0 | 34.9 | 4.36 | 73.24 |
+| 32 | BitLinear without β | 103 | 971 | both | 38,118 | 0 | 35.5 | 4.44 | 71.99 |
+| 32 | BitLinear without β | 107 | 960 | both | 38,175 | 0 | 37.2 | 4.14 | 71.97 |
+| 32 | BitLinear without β | 105 | 958 | both | 41,735 | 0 | 36.8 | 4.09 | 71.57 |
+| 32 | BitLinear without β | 106 | 694 | under 40k | 42,004 | 0 | 38.8 | 4.31 | 72.33 |
+| 32 | BitLinear without β | 106 | 654 | most accurate | 45,382 | 0 | 36.6 | 4.07 | 73.41 |
+| 32 | BitLinear without β | 109 | 739 | most accurate | 50,639 | 0 | 38.1 | 4.24 | 72.23 |
+| 64 | Ordinary | 101 | 2953 | under 40k | 30,482 | 0 | 34.7 | 4.34 | 80.17 |
+| 64 | BitLinear with β | 103 | 1297 | both | 37,238 | 0 | 36.1 | 4.52 | 79.99 |
+| 64 | BitLinear with β | 104 | 1454 | under 40k | 39,843 | 0 | 37.0 | 4.62 | 79.66 |
+| 64 | BitLinear with β | 106 | 1411 | both | 39,948 | 0 | 38.3 | 4.26 | 79.94 |
+| 64 | BitLinear with β | 105 | 1434 | both | 41,055 | 0 | 34.4 | 4.30 | 79.72 |
+| 64 | BitLinear with β | 104 | 898 | most accurate | 49,045 | 0 | 40.8 | 4.53 | 79.99 |
+| 64 | BitLinear without β | 103 | 1478 | both | 31,964 | 0 | 34.0 | 4.25 | 74.85 |
+| 64 | BitLinear without β | 101 | 2710 | under 40k | 33,838 | 0 | 30.0 | 3.75 | 74.98 |
+| 64 | BitLinear without β | 102 | 1600 | under 40k | 35,904 | 0 | 32.2 | 4.03 | 71.86 |
+| 64 | BitLinear without β | 101 | 1929 | most accurate | 43,958 | 0 | 33.6 | 4.20 | 75.70 |
+| 64 | BitLinear without β | 102 | 1107 | most accurate | 51,234 | 0 | 33.5 | 4.19 | 74.58 |
+
 ## Earlier: transformer trained with HGQ2
 
 Before LEAF. Macro AUC on the 260,000 test jets, mean ± standard deviation over 3 seeds. FP32 = floating point; W8A8 = 8-bit weights and activations; W1A8, W1A6, W1A4 = binary weights with 8-, 6- and 4-bit activations.

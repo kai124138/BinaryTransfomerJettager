@@ -3,7 +3,7 @@
 its expected value.
 
 Each line of output is one claim: PASS or FAIL, a one-line description, and the recomputed value. The script exits
-with a non-zero code if any line fails. It also checks that analysis/tables.md and the two tables in README.md are up to date.
+with a non-zero code if any line fails. It also checks that analysis/tables.md and the tables in README.md and collapse.md are up to date.
 
 usage:  python analysis/check_results.py
 Standard library only.
@@ -302,6 +302,27 @@ same_mode = [r for r in control if (r['saturation'], r['forced']) == ('SAT_SYM',
 expect('the same zero-width inputs in the saturation mode of this study change no prediction', [r['prediction_differs'] for r in same_mode], [0, 0])
 
 # ---------------------------------------------------------------------------------------------------------------------
+title('FPGA designs with collapsed and with working attention')
+SUMMARY = ['| 32 | Ordinary | collapsed | 1 | 38,350 | 0 | 40 | 78.44 |',
+           '| 32 | Ordinary | working | 40 | 42,580–322,908 | 0–143 | 51–135 | 78.44–79.22 |',
+           '| 32 | BitLinear with β | collapsed | 5 | 26,049–40,002 | 0 | 31–39 | 77.23–77.89 |',
+           '| 32 | BitLinear with β | working | 34 | 19,787–352,324 | 0–491 | 36–134 | 75.31–78.60 |',
+           '| 32 | BitLinear without β | collapsed | 10 | 22,541–50,639 | 0 | 28–39 | 71.57–73.41 |',
+           '| 64 | Ordinary | collapsed | 1 | 30,482 | 0 | 35 | 80.17 |',
+           '| 64 | Ordinary | working | 6 | 84,767–383,668 | 0 | 70–156 | 80.65–80.95 |',
+           '| 64 | BitLinear with β | collapsed | 5 | 37,238–49,045 | 0 | 34–41 | 79.66–79.99 |',
+           '| 64 | BitLinear with β | working | 3 | 28,762–390,869 | 0–309 | 37–135 | 79.52–80.61 |',
+           '| 64 | BitLinear without β | collapsed | 5 | 31,964–51,234 | 0 | 30–34 | 71.86–75.70 |']
+got = T.collapsed_summary_rows(designs)
+expect('summary table has 10 rows (no design of BitLinear without beta has working attention)', len(got), len(SUMMARY))
+for row, expected in zip(got, SUMMARY):
+    expect('summary table, ' + ', '.join(c.strip() for c in expected.split('|')[1:4]), row, expected)
+collapsed_built = [d for d in built if d['collapsed']]
+expect('designs with collapsed attention: 27 of the 110 built designs, one table row each',
+       (len(collapsed_built), len(built), len(T.collapsed_design_rows(designs))), (27, 110, 27))
+expect('no design with collapsed attention uses a DSP block', sorted({d['dsps'] for d in collapsed_built}), [0])
+
+# ---------------------------------------------------------------------------------------------------------------------
 title('Earlier: transformer trained with HGQ2, before LEAF (macro AUC, test)')
 earlier = C.load_earlier()
 expect('60 runs: 4 particle counts x 5 precisions x 3 seeds', (len(earlier), sorted({len(v) for v in earlier.values()})), (20, [3]))
@@ -316,8 +337,8 @@ for n, row in zip(C.EARLIER_PARTICLES, T.earlier_rows(earlier)):
 title('Files')
 check('analysis/tables.md is up to date (python analysis/make_tables.py --write)',
       T.OUTPUT.exists() and T.OUTPUT.read_text(encoding='utf-8') == T.build())
-check('README.md shows the same accuracy table and earlier-results table as analysis/tables.md',
-      T.README.read_text(encoding='utf-8') == T.readme_with_tables(T.build()))
+for page in T.PAGES:
+    check(f'{page.name} shows the same tables as analysis/tables.md', page.read_text(encoding='utf-8') == T.page_with_tables(page, T.build()))
 
 print(f'\n{sum(results)} of {len(results)} checks pass' + ('' if all(results) else f'; {len(results) - sum(results)} FAIL'))
 sys.exit(0 if all(results) else 1)
