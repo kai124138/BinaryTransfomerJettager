@@ -37,9 +37,9 @@ Per run, up to two checkpoints were built: the most accurate one, and the most a
 - `test_correct`: correctly classified test jets, of 260,000.
 - `test_accuracy_percent`: test accuracy, exactly `test_correct` / 260,000 × 100.
 
-## auc.csv: one row per scored design or checkpoint (186 rows)
+## auc.csv: one row per scored design or checkpoint (191 rows)
 
-- `dataset`: `test` rows score a built FPGA design on the test set (all 90 built designs at 32 particles; the 15 with ordinary weights or BitLinear with beta at 64). `validation` rows score a checkpoint (the trained model, not an FPGA design) on the validation set; 32 particles only: each run's most accurate checkpoint, both checkpoints where two are tied.
+- `dataset`: `test` rows score a built FPGA design on the test set (all 110 built designs: 90 at 32 particles, 20 at 64). `validation` rows score a checkpoint (the trained model, not an FPGA design) on the validation set; 32 particles only: each run's most accurate checkpoint, both checkpoints where two are tied.
 - `macro_auc_softmax`: mean of the five one-vs-rest AUCs (gluon, quark, W, Z, top) on softmax outputs. `macro_auc_raw_outputs`: the same on the raw network outputs (logits).
 - `correct_when_scored`: correctly classified jets in the scoring pass.
 - `matches_build_record`: yes if `correct_when_scored` equals the number stored earlier (`test_correct` for test rows, `validation_correct` for validation rows). One test row differs by one jet and is left out of the AUC table.

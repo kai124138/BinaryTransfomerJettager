@@ -235,9 +235,10 @@ EXPECTED = ['| 32 | Ordinary | 39 | 0.9510 ± 0.0006 | 1 |',
             '| 32 | BitLinear with β | 29 | 0.9468 ± 0.0011 | 3 |',
             '| 32 | BitLinear without β | 9 | 0.9165 ± 0.0049 | 0 |',
             '| 64 | Ordinary | 6 | 0.9577 ± 0.0004 | 1 |',
-            '| 64 | BitLinear with β | 6 | 0.9535 ± 0.0018 | 1 |']
+            '| 64 | BitLinear with β | 6 | 0.9535 ± 0.0018 | 1 |',
+            '| 64 | BitLinear without β | 3 | 0.9263 ± 0.0015 | 0 |']
 scored, left_out = T.auc_stats(checkpoints, designs, auc)
-expect('AUC table: kinds of weights scored', list(scored), [g for g in C.GROUPS if g != (64, NOBETA)])
+expect('AUC table: every kind of weights is scored at 32 and 64 particles', list(scored), C.GROUPS)
 for (n, w), row, expected in zip(scored, T.auc_rows(checkpoints, designs, auc), EXPECTED):
     expect(f'AUC table, {n} particles, {C.LABEL[w]}', row, expected)
 raw_ord, raw_beta = [x['raw'] for x in scored[(64, ORD)]], [x['raw'] for x in scored[(64, BETA)]]
@@ -251,9 +252,9 @@ check('the spread between runs of the raw-output AUC at 64 particles is larger t
 expect('one scored design does not match its build record and is left out: BitLinear with beta, 32 particles, seed 119, one test jet more',
        [(e['particles'], e['weights'], e['seed'], e['correct'] - d['correct']) for e, d in left_out], [(32, BETA, 119, 1)])
 check('every other AUC entry matches the stored number of correct jets', sum(not e['matches'] for e in auc) == 1, f'{len(auc)} entries')
-expect('AUC entries: 105 on test (every built design at 32 particles and the 15 with ordinary weights or with beta at 64), 81 on validation',
+expect('AUC entries: 110 on test (every built design: 90 at 32 particles, 20 at 64), 81 on validation',
        (sum(e['dataset'] == 'test' for e in auc), sum(e['dataset'] == 'test' and e['particles'] == 32 for e in auc),
-        sum(e['dataset'] == 'validation' for e in auc)), (105, 90, 81))
+        sum(e['dataset'] == 'validation' for e in auc)), (110, 90, 81))
 
 # ---------------------------------------------------------------------------------------------------------------------
 title('Attention collapse')

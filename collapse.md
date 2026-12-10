@@ -83,7 +83,7 @@ SCRAMJet (arXiv:2611.00086) keeps at least 1 fraction bit on the attention activ
 | BitLinear without β | 6 of 6 | 6 of 6 |
 | Ordinary | 0 of 6 | 1 of 6 |
 
-Not tested: their 1-bit minimum on the attention tables' outputs, and the floor on BitLinear with β.
+Their 1-bit minimum on the attention tables' outputs is running now. Not tested: the floor on BitLinear with β.
 
 ## Where to look
 

@@ -11,8 +11,8 @@ python analysis/make_figures.py         # needs the packages in requirements.txt
 | Script | What it does |
 |---|---|
 | `check_results.py` | Recomputes the numbers of the tables, and each claim it lists, from the CSV files and compares them with the expected values. Prints one `PASS` or `FAIL` line per claim and exits with an error if any line fails. Also checks that `tables.md` and the tables in the top-level `README.md` and `collapse.md` are up to date. |
-| `make_tables.py` | Prints seven tables as GitHub markdown: runs and FPGA designs, accuracy, AUC, SCRAMJet's floor, two on the FPGA designs with collapsed attention, and the earlier study (a transformer trained with HGQ2). With `--write` it also writes them to `analysis/tables.md`, and some of them into the top-level `README.md` (accuracy, earlier study) and `collapse.md` (collapsed designs). |
-| `make_figures.py` | Writes the five figures to `figures/` as PNG and PDF (`accuracy_vs_luts`, `accuracy_vs_latency`, `pareto_fronts_checkpoints`, `collapsed_runs`, `earlier_hgq2_auc`) and `figures/figure_values.txt`, which lists the Pareto fronts, the published points, every plotted point and the bars. |
+| `make_tables.py` | Prints seven tables as GitHub markdown: runs and FPGA designs, accuracy, AUC, SCRAMJet's floor, two on the FPGA designs with collapsed attention, and the earlier study (a transformer trained with HGQ2). With `--write` it also writes them to `analysis/tables.md`, and some of them into the top-level `README.md` (accuracy, AUC, earlier study) and `collapse.md` (collapsed designs). |
+| `make_figures.py` | Writes the six figures to `figures/` as PNG and PDF (`accuracy_vs_luts`, `accuracy_vs_latency`, `auc_vs_luts`, `pareto_fronts_checkpoints`, `collapsed_runs`, `earlier_hgq2_auc`) and `figures/figure_values.txt`, which lists the Pareto fronts, the published points, every plotted point and the bars. |
 | `common.py` | Reads the CSV files; used by the three scripts. |
 
 Rules the scripts apply:

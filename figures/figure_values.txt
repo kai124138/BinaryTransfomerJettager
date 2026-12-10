@@ -14,6 +14,12 @@ accuracy_vs_latency.png 32 BitLinear without beta: 10 points; Pareto 28:72.83(co
 accuracy_vs_latency.png 64 ordinary: 7 points; Pareto 35:80.17(collapsed), 70:80.89, 150:80.91, 156:80.95
 accuracy_vs_latency.png 64 BitLinear with beta: 8 points; Pareto 34:79.72(collapsed), 36:79.99(collapsed), 41:79.99(collapsed), 135:80.61
 accuracy_vs_latency.png 64 BitLinear without beta: 5 points; Pareto 30:74.98(collapsed), 34:75.70(collapsed)
+auc_vs_luts.png 32 ordinary: 41 points; Pareto 38350:0.9481(collapsed), 42580:0.9484, 66673:0.9511, 133504:0.9512, 152430:0.9517, 179780:0.9519, 312194:0.9520
+auc_vs_luts.png 32 BitLinear with beta: 38 points; Pareto 19787:0.9364, 26049:0.9422(collapsed), 26692:0.9441(collapsed), 36457:0.9443, 39389:0.9452, 46094:0.9454, 60800:0.9465, 98294:0.9468, 104846:0.9482, 153203:0.9483, 181117:0.9492
+auc_vs_luts.png 32 BitLinear without beta: 10 points; Pareto 22541:0.9166(collapsed), 25529:0.9175(collapsed), 38041:0.9210(collapsed), 45382:0.9249(collapsed)
+auc_vs_luts.png 64 ordinary: 7 points; Pareto 30482:0.9542(collapsed), 84767:0.9578, 325866:0.9580, 361398:0.9582
+auc_vs_luts.png 64 BitLinear with beta: 8 points; Pareto 28762:0.9504, 37238:0.9532(collapsed), 49045:0.9532(collapsed), 186301:0.9539, 390869:0.9567
+auc_vs_luts.png 64 BitLinear without beta: 5 points; Pareto 31964:0.9273(collapsed)
 pareto_fronts_checkpoints.png 32 ordinary: 16 points; Pareto 35978:78.57(collapsed), 36179:78.63(collapsed), 36620:78.65(collapsed), 38357:78.70, 42059:78.90, 43136:78.90, 43359:78.93, 43844:78.95, 49424:79.03, 49800:79.23, 64578:79.40, 101833:79.41, 111513:79.43, 117380:79.55, 141386:79.57, 280288:79.58
 pareto_fronts_checkpoints.png 32 BitLinear with beta: 39 points; Pareto 7385:59.88(collapsed), 10659:73.29, 10712:74.73, 10923:74.78, 12631:74.80, 13822:75.28, 15607:75.68, 16650:75.99, 16817:76.03, 16935:76.06, 17037:77.11(collapsed), 17194:77.49(collapsed), 17436:77.56(collapsed), 19070:77.69(collapsed), 22002:77.72(collapsed), 22022:77.75(collapsed), 22173:77.75(collapsed), 22580:77.79(collapsed), 22701:77.84(collapsed), 23122:77.86(collapsed), 23215:77.89(collapsed), 23414:77.90(collapsed), 24033:77.91, 28477:77.93(collapsed), 30707:77.95(collapsed), 35276:78.11, 40511:78.19, 42275:78.27, 49100:78.44, 58221:78.50, 60481:78.52, 69621:78.58, 70316:78.68, 74664:78.70, 95108:78.75, 97084:78.76, 106775:78.81, 163682:78.84, 165581:78.88
 pareto_fronts_checkpoints.png 32 BitLinear without beta: 15 points; Pareto 8708:57.63(collapsed), 8906:57.85(collapsed), 12634:63.15(collapsed), 13364:66.57(collapsed), 14664:69.79(collapsed), 14777:69.95(collapsed), 14788:70.59(collapsed), 17355:70.68(collapsed), 17390:71.26(collapsed), 17620:71.94(collapsed), 18980:72.02(collapsed), 20292:72.76(collapsed), 22308:72.99(collapsed), 35843:73.36(collapsed), 41699:73.64(collapsed)
@@ -250,6 +256,115 @@ accuracy_vs_latency.png 64 BitLinear without beta: 29.984 74.9831 collapsed
 accuracy_vs_latency.png 64 BitLinear without beta: 33.496 74.5762 collapsed
 accuracy_vs_latency.png 64 BitLinear without beta: 32.24 71.8642 collapsed
 accuracy_vs_latency.png 64 BitLinear without beta: 34.016 74.8527 collapsed
+auc_vs_luts.png 32 ordinary: 156256 0.9506 working
+auc_vs_luts.png 32 ordinary: 305288 0.9504 working
+auc_vs_luts.png 32 ordinary: 133504 0.9512 working
+auc_vs_luts.png 32 ordinary: 312194 0.9520 working
+auc_vs_luts.png 32 ordinary: 205667 0.9510 working
+auc_vs_luts.png 32 ordinary: 129296 0.9506 working
+auc_vs_luts.png 32 ordinary: 305220 0.9508 working
+auc_vs_luts.png 32 ordinary: 179780 0.9519 working
+auc_vs_luts.png 32 ordinary: 88292 0.9508 working
+auc_vs_luts.png 32 ordinary: 259967 0.9505 working
+auc_vs_luts.png 32 ordinary: 148258 0.9505 working
+auc_vs_luts.png 32 ordinary: 152430 0.9517 working
+auc_vs_luts.png 32 ordinary: 322908 0.9511 working
+auc_vs_luts.png 32 ordinary: 160692 0.9513 working
+auc_vs_luts.png 32 ordinary: 102518 0.9502 working
+auc_vs_luts.png 32 ordinary: 206475 0.9517 working
+auc_vs_luts.png 32 ordinary: 66673 0.9511 working
+auc_vs_luts.png 32 ordinary: 167662 0.9517 working
+auc_vs_luts.png 32 ordinary: 297734 0.9495 working
+auc_vs_luts.png 32 ordinary: 38350 0.9481 collapsed
+auc_vs_luts.png 32 ordinary: 240168 0.9509 working
+auc_vs_luts.png 32 ordinary: 176093 0.9513 working
+auc_vs_luts.png 32 ordinary: 204114 0.9507 working
+auc_vs_luts.png 32 ordinary: 72857 0.9489 working
+auc_vs_luts.png 32 ordinary: 166451 0.9509 working
+auc_vs_luts.png 32 ordinary: 188326 0.9507 working
+auc_vs_luts.png 32 ordinary: 234405 0.9515 working
+auc_vs_luts.png 32 ordinary: 171724 0.9512 working
+auc_vs_luts.png 32 ordinary: 160506 0.9515 working
+auc_vs_luts.png 32 ordinary: 303049 0.9514 working
+auc_vs_luts.png 32 ordinary: 291233 0.9511 working
+auc_vs_luts.png 32 ordinary: 195602 0.9505 working
+auc_vs_luts.png 32 ordinary: 247153 0.9512 working
+auc_vs_luts.png 32 ordinary: 187794 0.9517 working
+auc_vs_luts.png 32 ordinary: 282433 0.9508 working
+auc_vs_luts.png 32 ordinary: 191825 0.9507 working
+auc_vs_luts.png 32 ordinary: 42580 0.9484 working
+auc_vs_luts.png 32 ordinary: 300653 0.9519 working
+auc_vs_luts.png 32 ordinary: 113981 0.9510 working
+auc_vs_luts.png 32 ordinary: 125540 0.9510 working
+auc_vs_luts.png 32 ordinary: 160717 0.9508 working
+auc_vs_luts.png 32 BitLinear with beta: 352324 0.9474 working
+auc_vs_luts.png 32 BitLinear with beta: 169859 0.9471 working
+auc_vs_luts.png 32 BitLinear with beta: 60800 0.9465 working
+auc_vs_luts.png 32 BitLinear with beta: 26049 0.9422 collapsed
+auc_vs_luts.png 32 BitLinear with beta: 98294 0.9468 working
+auc_vs_luts.png 32 BitLinear with beta: 39389 0.9452 working
+auc_vs_luts.png 32 BitLinear with beta: 162248 0.9468 working
+auc_vs_luts.png 32 BitLinear with beta: 46094 0.9454 working
+auc_vs_luts.png 32 BitLinear with beta: 26692 0.9441 collapsed
+auc_vs_luts.png 32 BitLinear with beta: 133664 0.9472 working
+auc_vs_luts.png 32 BitLinear with beta: 19787 0.9364 working
+auc_vs_luts.png 32 BitLinear with beta: 184323 0.9469 working
+auc_vs_luts.png 32 BitLinear with beta: 120921 0.9468 working
+auc_vs_luts.png 32 BitLinear with beta: 36457 0.9443 working
+auc_vs_luts.png 32 BitLinear with beta: 186351 0.9472 working
+auc_vs_luts.png 32 BitLinear with beta: 151256 0.9457 working
+auc_vs_luts.png 32 BitLinear with beta: 181354 0.9482 working
+auc_vs_luts.png 32 BitLinear with beta: 222035 0.9469 working
+auc_vs_luts.png 32 BitLinear with beta: 40002 0.9446 collapsed
+auc_vs_luts.png 32 BitLinear with beta: 97019 0.9459 working
+auc_vs_luts.png 32 BitLinear with beta: 29322 0.9316 working
+auc_vs_luts.png 32 BitLinear with beta: 143306 0.9448 working
+auc_vs_luts.png 32 BitLinear with beta: 168244 0.9481 working
+auc_vs_luts.png 32 BitLinear with beta: 132246 0.9467 working
+auc_vs_luts.png 32 BitLinear with beta: 36843 0.9362 working
+auc_vs_luts.png 32 BitLinear with beta: 41777 0.9444 working
+auc_vs_luts.png 32 BitLinear with beta: 138963 0.9465 working
+auc_vs_luts.png 32 BitLinear with beta: 131489 0.9458 working
+auc_vs_luts.png 32 BitLinear with beta: 33395 0.9432 collapsed
+auc_vs_luts.png 32 BitLinear with beta: 165787 0.9477 working
+auc_vs_luts.png 32 BitLinear with beta: 160318 0.9463 working
+auc_vs_luts.png 32 BitLinear with beta: 104846 0.9482 working
+auc_vs_luts.png 32 BitLinear with beta: 153203 0.9483 working
+auc_vs_luts.png 32 BitLinear with beta: 113251 0.9476 working
+auc_vs_luts.png 32 BitLinear with beta: 245832 0.9481 working
+auc_vs_luts.png 32 BitLinear with beta: 212610 0.9462 working
+auc_vs_luts.png 32 BitLinear with beta: 181117 0.9492 working
+auc_vs_luts.png 32 BitLinear with beta: 39710 0.9446 collapsed
+auc_vs_luts.png 32 BitLinear without beta: 25465 0.9088 collapsed
+auc_vs_luts.png 32 BitLinear without beta: 25529 0.9175 collapsed
+auc_vs_luts.png 32 BitLinear without beta: 38118 0.9177 collapsed
+auc_vs_luts.png 32 BitLinear without beta: 38041 0.9210 collapsed
+auc_vs_luts.png 32 BitLinear without beta: 41735 0.9105 collapsed
+auc_vs_luts.png 32 BitLinear without beta: 45382 0.9249 collapsed
+auc_vs_luts.png 32 BitLinear without beta: 42004 0.9158 collapsed
+auc_vs_luts.png 32 BitLinear without beta: 38175 0.9157 collapsed
+auc_vs_luts.png 32 BitLinear without beta: 22541 0.9166 collapsed
+auc_vs_luts.png 32 BitLinear without beta: 50639 0.9155 collapsed
+auc_vs_luts.png 64 ordinary: 325866 0.9580 working
+auc_vs_luts.png 64 ordinary: 30482 0.9542 collapsed
+auc_vs_luts.png 64 ordinary: 84767 0.9578 working
+auc_vs_luts.png 64 ordinary: 170473 0.9570 working
+auc_vs_luts.png 64 ordinary: 383668 0.9575 working
+auc_vs_luts.png 64 ordinary: 361398 0.9582 working
+auc_vs_luts.png 64 ordinary: 376837 0.9580 working
+auc_vs_luts.png 64 BitLinear with beta: 186301 0.9539 working
+auc_vs_luts.png 64 BitLinear with beta: 390869 0.9567 working
+auc_vs_luts.png 64 BitLinear with beta: 28762 0.9504 working
+auc_vs_luts.png 64 BitLinear with beta: 37238 0.9532 collapsed
+auc_vs_luts.png 64 BitLinear with beta: 49045 0.9532 collapsed
+auc_vs_luts.png 64 BitLinear with beta: 39843 0.9519 collapsed
+auc_vs_luts.png 64 BitLinear with beta: 41055 0.9513 collapsed
+auc_vs_luts.png 64 BitLinear with beta: 39948 0.9527 collapsed
+auc_vs_luts.png 64 BitLinear without beta: 43958 0.9269 collapsed
+auc_vs_luts.png 64 BitLinear without beta: 33838 0.9268 collapsed
+auc_vs_luts.png 64 BitLinear without beta: 51234 0.9246 collapsed
+auc_vs_luts.png 64 BitLinear without beta: 35904 0.9119 collapsed
+auc_vs_luts.png 64 BitLinear without beta: 31964 0.9273 collapsed
 pareto_fronts_checkpoints.png 32 ordinary: 35977.673749999994 78.5661 collapsed
 pareto_fronts_checkpoints.png 32 ordinary: 36178.9 78.6306 collapsed
 pareto_fronts_checkpoints.png 32 ordinary: 36620.309375 78.6532 collapsed

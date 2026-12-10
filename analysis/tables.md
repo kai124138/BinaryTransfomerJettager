@@ -38,7 +38,6 @@ Each run once, at its most accurate saved checkpoint (validation, 62,000 jets). 
 Test set, the FPGA design built from each run's most accurate checkpoint. Macro AUC = mean of the five one-vs-rest AUCs on softmax outputs.
 
 - Left out: BitLinear with β, 32 particles, seed 119: 202,198 correct test jets when scored for the AUC, 202,197 in the build record.
-- Not scored: BitLinear without β at 64 particles.
 
 | Particles | Weights | Runs | Macro AUC | Collapsed runs scored before the collapse |
 |---|---|---|---|---|
@@ -47,6 +46,7 @@ Test set, the FPGA design built from each run's most accurate checkpoint. Macro 
 | 32 | BitLinear without β | 9 | 0.9165 ± 0.0049 | 0 |
 | 64 | Ordinary | 6 | 0.9577 ± 0.0004 | 1 |
 | 64 | BitLinear with β | 6 | 0.9535 ± 0.0018 | 1 |
+| 64 | BitLinear without β | 3 | 0.9263 ± 0.0015 | 0 |
 
 ## SCRAMJet's floor
 

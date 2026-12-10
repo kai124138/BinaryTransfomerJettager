@@ -27,6 +27,23 @@ Collapsed = the attention block gives the same output for every jet. More on tha
 - **Data:** hls4ml LHC jets, pT, η, φ per particle, 32 or 64 particles
 - **FPGA:** alkaid (latency cutoff 4), Vivado 2023.2, XCU250
 
+## AUC
+
+![Test macro AUC against routed LUTs](figures/auc_vs_luts.png)
+
+<!-- auc:start -->
+| Particles | Weights | Runs | Macro AUC | Collapsed runs scored before the collapse |
+|---|---|---|---|---|
+| 32 | Ordinary | 39 | 0.9510 ± 0.0006 | 1 |
+| 32 | BitLinear with β | 29 | 0.9468 ± 0.0011 | 3 |
+| 32 | BitLinear without β | 9 | 0.9165 ± 0.0049 | 0 |
+| 64 | Ordinary | 6 | 0.9577 ± 0.0004 | 1 |
+| 64 | BitLinear with β | 6 | 0.9535 ± 0.0018 | 1 |
+| 64 | BitLinear without β | 3 | 0.9263 ± 0.0015 | 0 |
+<!-- auc:end -->
+
+Macro AUC on the test set (softmax outputs), the design built from each run's most accurate checkpoint. One BitLinear-with-β design at 32 particles is left out: its scoring pass differs from the build record by one jet.
+
 ## Earlier results
 
 Before LEAF: a transformer trained with HGQ2 (2 encoder blocks, width 32, 4 heads), with floating-point, 8-bit and binary weights. Macro AUC on the 260,000 test jets, mean ± std over 3 seeds.
@@ -63,7 +80,7 @@ sh code/setup_leaf.sh              # fetches LEAF and applies the patch
 
 ## Status
 
-In progress. Not done: RTL simulation, SCRAMJet's 1-bit minimum on the attention tables' outputs, AUC without β at 64 particles.
+In progress. Running now: SCRAMJet's 1-bit minimum on the attention tables' outputs, and ordinary weights at an 8× size penalty. FPGA numbers are after place and route; no RTL simulation.
 
 ## References
 

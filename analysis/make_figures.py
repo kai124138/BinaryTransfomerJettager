@@ -4,6 +4,7 @@
   accuracy_vs_luts.png|pdf           test accuracy vs routed LUTs (log x), one marker per built FPGA design, a dashed line
                                      through the Pareto designs of each kind of weights; published designs in yellow
   accuracy_vs_latency.png|pdf        the same designs against latency (linear x)
+  auc_vs_luts.png|pdf                the same designs: macro AUC on the test set (softmax outputs) vs routed LUTs
   pareto_fronts_checkpoints.png|pdf  validation accuracy vs estimated LUTs: only the Pareto checkpoints of each kind of
                                      weights (all runs pooled), joined by dashed lines
   collapsed_runs.png|pdf             percent of runs whose attention is collapsed at the last saved checkpoint, one bar
@@ -40,6 +41,7 @@ STYLE = {'ordinary': ('Ordinary weights', '#4D4D4D', 'o'),
          'BitLinear without beta': ('BitLinear without β', '#D55E00', '^')}
 PUBLISHED_MARKER = {'LEAF': '*', 'JEDI-linear LUT': 'D', 'Transformer': 'P'}
 PUBLISHED_COLOUR = '#E6AB02'
+AUC_YLIM = {32: (0.905, 0.955), 64: (0.905, 0.962)}   # y range of the AUC graph, per particle count
 HEADER = 'LEAF'   # bold text at the top left of every panel: the model all of these designs are
 # The figures are drawn at the size they have on a 13.33 x 7.5 in slide, so these font sizes are the sizes on the slide.
 W_IN, H_IN = 12.4, 4.9
@@ -68,9 +70,10 @@ def legend(fig, published=True):
     fig.legend(handles=h + p, loc='lower center', ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.005), columnspacing=1.2, handletextpad=0.4)
 
 
-def draw_panels(series, fname, xlabel, set_label, ylims, published=None, logx=True, xlim=None, xticks=None):
+def draw_panels(series, fname, xlabel, set_label, ylims, published=None, logx=True, xlim=None, xticks=None, ylabel=None, yfmt='.2f'):
     """series[particles][weights] = list of (x, y, collapsed). One dashed Pareto line per kind of weights.
-    published[particles] = list of (model, x, y). Returns the text lines describing what was drawn."""
+    published[particles] = list of (model, x, y). ylabel: text of the y axis (default: accuracy in percent); yfmt: how y
+    is written in the text lines. Returns the text lines describing what was drawn."""
     plt.style.use(hep.style.CMS)
     plt.rcParams.update(RC)
     z = SIZE
@@ -87,7 +90,7 @@ def draw_panels(series, fname, xlabel, set_label, ylims, published=None, logx=Tr
             fr = C.pareto(pts)
             ax.plot([p[0] for p in fr], [p[1] for p in fr], ls='--', lw=z['plw'], color=col, zorder=2)
             fronts.append(f'{fname} {n} {w}: {len(pts)} points; Pareto '
-                          + ', '.join(f'{p[0]:.0f}:{p[1]:.2f}{"(collapsed)" if p[2] else ""}' for p in fr))
+                          + ', '.join(f'{p[0]:.0f}:{p[1]:{yfmt}}{"(collapsed)" if p[2] else ""}' for p in fr))
         if published:
             for model, x, y in published[n]:
                 mk = PUBLISHED_MARKER[model]
@@ -103,7 +106,7 @@ def draw_panels(series, fname, xlabel, set_label, ylims, published=None, logx=Tr
             ax.xaxis.set_minor_formatter(NullFormatter())
         ax.set_ylim(*ylims[n])
         ax.set_xlabel(xlabel)
-        ax.set_ylabel(f'{set_label} accuracy [%]')
+        ax.set_ylabel(ylabel or f'{set_label} accuracy [%]')
         hep.label.exp_label(exp=HEADER, llabel=set_label, rlabel=f'{n} particles', loc=0, fontsize=z['head'], ax=ax)
     legend(fig, bool(published))
     f = OUT / fname
@@ -205,6 +208,14 @@ def main():
     fronts += f; points += p
     f, p = draw_panels(per_kind('latency'), 'accuracy_vs_latency.png', 'Latency [ns]', 'Test', ylim, published=pub('latency'), logx=False,
                        xlim=(20, 165))
+    fronts += f; points += p
+    # macro AUC (softmax) of the built designs on the test set; designs whose scoring pass does not match the build record are left out
+    scored = {(e['particles'], e['weights'], e['seed'], e['epoch']): e['softmax'] for e in C.load_auc() if e['dataset'] == 'test' and e['matches']}
+    auc = {n: {w: [(d['luts'], scored[k], d['collapsed']) for d in built
+                   for k in [(d['particles'], d['weights'], d['seed'], d['epoch'])] if k[:2] == (n, w) and k in scored] for w in C.WEIGHTS}
+           for n in C.PARTICLES}
+    f, p = draw_panels(auc, 'auc_vs_luts.png', 'Routed LUTs', 'Test', AUC_YLIM, xlim=(1.5e4, 5e5), xticks=[2e4, 5e4, 1e5, 2e5, 5e5],
+                       ylabel='Test macro AUC', yfmt='.4f')
     fronts += f; points += p
     # every saved checkpoint that has a LUT estimate, all runs of a kind pooled; only its Pareto front is drawn
     pooled = {n: {w: [(c['luts'], c['accuracy'], c['collapsed']) for k, v in sorted(checkpoints.items()) if k[:2] == (n, w)

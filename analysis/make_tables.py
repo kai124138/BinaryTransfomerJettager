@@ -26,7 +26,7 @@ README = ROOT / 'README.md'
 COLLAPSE = ROOT / 'collapse.md'
 # Pages that show some of the tables. Each table sits between a pair of marker lines, '<!-- NAME:start -->' and
 # '<!-- NAME:end -->'; it is the table of the section of tables.md with the given heading.
-PAGES = {README: (('tables', '## Accuracy'), ('earlier', '## Earlier: transformer trained with HGQ2')),
+PAGES = {README: (('tables', '## Accuracy'), ('auc', '## AUC'), ('earlier', '## Earlier: transformer trained with HGQ2')),
          COLLAPSE: (('collapsed-summary', '## FPGA designs with collapsed and with working attention'),
                     ('collapsed-designs', '## Every FPGA design with collapsed attention'))}
 
