@@ -74,19 +74,48 @@ Checkpoint = which checkpoint of the run was built: its most accurate one, its m
 - Last saved checkpoint (epoch 2,135 to 2,999): decides whether the run counts as collapsed.
 - In 92 of 93 runs the most accurate checkpoint is saved before the last one, so a run can be scored before it collapsed: 4 runs at 32 particles, 2 at 64.
 
-## SCRAMJet's floor
+## SCRAMJet's floor and 1-bit minimum
 
-SCRAMJet (arXiv:2611.00086) keeps at least 1 fraction bit on the attention activations. Same thing in this recipe, 32 particles, seeds 101 to 106, collapsed runs:
+SCRAMJet (arXiv:2611.00086) keeps at least 1 fraction bit on the attention activations (the floor) and at least 1 bit on the outputs of the attention's lookup tables (the 1-bit minimum). Same things in this recipe, 32 particles, seeds 101 to 106, collapsed runs:
 
-| Weights | Without the floor | With the floor |
-|---|---|---|
-| BitLinear without β | 6 of 6 | 6 of 6 |
-| Ordinary | 0 of 6 | 1 of 6 |
+<!-- floor:start -->
+| Weights | Without the floor | With the floor | With the floor and the 1-bit minimum |
+|---|---|---|---|
+| BitLinear without β | 6 of 6 | 6 of 6 | 6 of 6 |
+| Ordinary | 0 of 6 | 1 of 6 | 0 of 6 |
+<!-- floor:end -->
 
-Their 1-bit minimum on the attention tables' outputs is running now. Not tested: the floor on BitLinear with β.
+- With the floor and the 1-bit minimum, attention is collapsed in 57 of 58 saved BitLinear-without-β checkpoints, and in 0 of 75 with ordinary weights.
+- The minimum holds: every table output keeps at least 1 bit, in all 133 checkpoints. In the collapsed ones the softmax's exp table has 1 bit, so one non-zero output, as small as 2<sup>−70</sup>.
+- The FPGA compiler (alkaid) converts only some checkpoints of these runs: 38 of 58 with BitLinear without β (none of seed 105), 22 of 75 with ordinary weights. 11 of 12 planned designs were built: all 6 of BitLinear without β (seed 106 gave two), 5 of 6 with ordinary weights (for seed 104 alkaid's test emulation stops).
+- Converted designs can differ from the trained model: in 7 of 11 built designs at most 3 of the 62,000 validation predictions differ (BitLinear without β 5 of 6, ordinary weights 2 of 5); in the other 4, 14 to 692.
+- One BitLinear-without-β design has working attention: seed 106, epoch 446, 63,259 routed LUTs, 57.6 ns, test 73.68 %.
+
+![Test accuracy against routed LUTs, with the floor and the 1-bit minimum](figures/minimum_designs.png)
+
+Grey: the same seeds without the floor. Each built design with the floor and the 1-bit minimum:
+
+<!-- minimum-designs:start -->
+| Weights | Seed | Epoch | Routed LUTs | Latency [ns] | Test accuracy [%] | Attention | Predictions differing from the trained model |
+|---|---|---|---|---|---|---|---|
+| BitLinear without β | 101 | 486 | 39,501 | 34.7 | 72.34 | collapsed | 0 |
+| BitLinear without β | 102 | 1481 | 36,490 | 32.7 | 72.92 | collapsed | 0 |
+| BitLinear without β | 103 | 2983 | 19,065 | 26.9 | 72.41 | collapsed | 692 |
+| BitLinear without β | 104 | 993 | 36,897 | 34.2 | 71.63 | collapsed | 0 |
+| BitLinear without β | 106 | 446 | 63,259 | 57.6 | 73.68 | working | 0 |
+| BitLinear without β | 106 | 961 | 36,813 | 33.5 | 73.56 | collapsed | 0 |
+| Ordinary | 101 | 965 | 284,578 | 114.2 | 78.96 | working | 1 |
+| Ordinary | 102 | 967 | 324,787 | 135.6 | 78.97 | working | 14 |
+| Ordinary | 103 | 992 | 311,464 | 115.0 | 78.82 | working | 80 |
+| Ordinary | 105 | 887 | 312,832 | 148.0 | 79.02 | working | 0 |
+| Ordinary | 106 | 1447 | 255,682 | 115.3 | 78.92 | working | 474 |
+<!-- minimum-designs:end -->
+
+Not tested: the floor and the minimum on BitLinear with β.
 
 ## Where to look
 
 - The test: [`code/tools/attention_test.py`](code/tools/attention_test.py)
-- Per checkpoint: [`data/checkpoints.csv`](data/checkpoints.csv), [`data/quantizer_check.csv`](data/quantizer_check.csv), [`data/floor_runs.csv`](data/floor_runs.csv)
+- Per checkpoint: [`data/checkpoints.csv`](data/checkpoints.csv), [`data/quantizer_check.csv`](data/quantizer_check.csv), [`data/floor_runs.csv`](data/floor_runs.csv), [`data/minimum_runs.csv`](data/minimum_runs.csv)
+- With the floor and the 1-bit minimum: [`data/minimum_designs.csv`](data/minimum_designs.csv), [`data/minimum_conversion.csv`](data/minimum_conversion.csv)
 - Slides 8 and 12 in [`slides/slides.pdf`](slides/slides.pdf)

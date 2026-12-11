@@ -12,11 +12,15 @@
   earlier_hgq2_auc.png|pdf           the earlier study (a transformer trained with HGQ2, before LEAF): macro AUC on the
                                      test set vs number of particles, one line per precision, mean and standard
                                      deviation over 3 seeds
-  figure_values.txt                  the Pareto fronts, the published points, every plotted point, the bars and the
-                                     earlier study's points, as text
+  minimum_designs.png|pdf            32 particles: test accuracy vs routed LUTs (log x) of the designs built with SCRAMJet's
+                                     floor and 1-bit minimum; in grey the designs of the same seeds without the floor; a
+                                     black x where the design's predictions differ from the trained model on more than 3
+                                     of the 62,000 validation jets
+  figure_values.txt                  the Pareto fronts, the published points, every plotted point, the bars, the
+                                     earlier study's points and the points of minimum_designs, as text
 
 Left panel 32 particles, right panel 64 (first four). Open marker = collapsed attention at that design or checkpoint
-(first three).
+(first three and minimum_designs).
 
 usage:  python analysis/make_figures.py
 Needs matplotlib and mplhep (versions in requirements.txt).
@@ -29,6 +33,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt  # noqa: E402
 import mplhep as hep  # noqa: E402
+from matplotlib.legend_handler import HandlerTuple  # noqa: E402
 from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -41,6 +46,7 @@ STYLE = {'ordinary': ('Ordinary weights', '#4D4D4D', 'o'),
          'BitLinear without beta': ('BitLinear without β', '#D55E00', '^')}
 PUBLISHED_MARKER = {'LEAF': '*', 'JEDI-linear LUT': 'D', 'Transformer': 'P'}
 PUBLISHED_COLOUR = '#E6AB02'
+COMPARISON_GREY = '#BDBDBD'   # minimum_designs: the designs of the same seeds without the floor
 AUC_YLIM = {32: (0.905, 0.955), 64: (0.905, 0.962)}   # y range of the AUC graph, per particle count
 HEADER = 'LEAF'   # bold text at the top left of every panel: the model all of these designs are
 # The figures are drawn at the size they have on a 13.33 x 7.5 in slide, so these font sizes are the sizes on the slide.
@@ -48,7 +54,9 @@ W_IN, H_IN = 12.4, 4.9
 RC = {'font.size': 15, 'axes.labelsize': 16, 'xtick.labelsize': 14, 'ytick.labelsize': 14, 'legend.fontsize': 14,
       'axes.linewidth': 1.3, 'xtick.major.size': 7, 'xtick.minor.size': 3.5, 'ytick.major.size': 7,
       'ytick.minor.size': 3.5, 'xtick.major.width': 1.2, 'ytick.major.width': 1.2}
-SIZE = dict(head=15, s=42, s_star=280, s_pub=130, mlw=1.3, plw=1.5, ms=8, ms_tri=9, ms_star=14, ms_d=8, ms_p=10, mew=1.5, llw=1.5)
+SIZE = dict(head=15, s=42, s_star=280, s_pub=130, mlw=1.3, plw=1.5, ms=8, ms_tri=9, ms_star=14, ms_d=8, ms_p=10, mew=1.5, llw=1.5,
+            s_x=110, ms_x=10)
+LUT_XLIM, LUT_XTICKS, YLIM = (1.5e4, 5e5), [2e4, 5e4, 1e5, 2e5, 5e5], {32: (71.0, 80.0), 64: (71.0, 81.5)}
 
 
 def legend(fig, published=True):
@@ -188,6 +196,70 @@ def draw_earlier(earlier, fname='earlier_hgq2_auc.png'):
     return lines
 
 
+def draw_minimum(designs, without, fname='minimum_designs.png'):
+    """32 particles, test accuracy against routed LUTs: the built designs with the floor and the 1-bit minimum (colour of the
+    kind of weights; open = attention collapsed; a black x = predictions differ from the trained model on more than 3 of the
+    62,000 validation jets) and, in grey, the built designs of the same seeds without the floor. Returns the text lines
+    describing the points."""
+    plt.style.use(hep.style.CMS)
+    plt.rcParams.update(RC)
+    z = SIZE
+    fig, ax = plt.subplots(figsize=(W_IN, H_IN))
+    lines = []
+    for d in without:
+        mk = STYLE[d['weights']][2]
+        ax.scatter(d['luts'], d['accuracy'], marker=mk, s=z['s'], color='white' if d['collapsed'] else COMPARISON_GREY, edgecolors=COMPARISON_GREY,
+                   linewidths=z['mlw'], zorder=2)
+        lines.append(f"{fname} 32 {d['weights']} seed {d['seed']} epoch {d['epoch']} without the floor: {d['luts']!r} {d['accuracy']:.4f} "
+                     f"{'collapsed' if d['collapsed'] else 'working'}")
+    for d in designs:
+        _, col, mk = STYLE[d['weights']]
+        ax.scatter(d['luts'], d['accuracy'], marker=mk, s=z['s'], color='white' if d['collapsed'] else col, edgecolors=col, linewidths=z['mlw'], zorder=3)
+        if d['differing'] > C.MAX_DIFFERING:
+            ax.scatter(d['luts'], d['accuracy'], marker='x', s=z['s_x'], color='black', linewidths=z['mlw'], zorder=2.5)   # under the marker
+        lines.append(f"{fname} 32 {d['weights']} seed {d['seed']} epoch {d['epoch']}: {d['luts']!r} {d['accuracy']:.4f} "
+                     f"{'collapsed' if d['collapsed'] else 'working'}, {d['differing']} of {C.VALIDATION_JETS} predictions differ")
+    ax.set_xscale('log')
+    ax.set_xlim(*LUT_XLIM)
+    ax.xaxis.set_major_locator(FixedLocator(LUT_XTICKS))
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f'{v / 1000:.0f}k' if v >= 1000 else f'{v:.0f}'))
+    ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.set_ylim(*YLIM[32])
+    ax.set_xlabel('Routed LUTs')
+    ax.set_ylabel('Test accuracy [%]')
+
+    def header():
+        return hep.label.exp_label(exp=HEADER, llabel='Test', rlabel='32 particles', loc=0, fontsize=z['head'], ax=ax)
+    # The header's parts are placed for the axes' size at the time of the call: lay out with it first, then place it again.
+    first = header()
+    fig.tight_layout(rect=(0, 0, 0.66, 1))
+    for t in first:
+        if t is not None:
+            t.remove()
+    header()
+    # grey legend markers drawn as the grey points are: ordinary all working (filled), BitLinear without beta all collapsed (open)
+    grey = tuple(plt.Line2D([], [], marker=STYLE[w][2], ls='', color=COMPARISON_GREY, markeredgewidth=z['mew'],
+                            markerfacecolor='white' if all(d['collapsed'] for d in without if d['weights'] == w) else COMPARISON_GREY,
+                            markersize=z['ms_tri'] if STYLE[w][2] == '^' else z['ms'])
+                 for w in ('ordinary', 'BitLinear without beta'))
+    h = [plt.Line2D([], [], marker='o', ls='', color=STYLE['ordinary'][1], markersize=z['ms'], label='Ordinary weights'),
+         plt.Line2D([], [], marker='^', ls='', color=STYLE['BitLinear without beta'][1], markersize=z['ms_tri'], label='BitLinear without β'),
+         plt.Line2D([], [], marker='o', ls='', color='#777777', markerfacecolor='white', markeredgewidth=z['mew'], markersize=z['ms'],
+                    label='open: attention collapsed'),
+         plt.Line2D([], [], marker='x', ls='', color='black', markeredgewidth=z['mew'], markersize=z['ms_x'],
+                    label=f'differs from the trained model\n(> {C.MAX_DIFFERING} of {C.VALIDATION_JETS:,} jets)')]
+    handles, labels = h + [grey], [x.get_label() for x in h] + ['same seeds without the floor']
+    fig.legend(handles=handles, labels=labels, loc='center left', bbox_to_anchor=(0.67, 0.5), frameon=False, handletextpad=0.4,
+               title='With the floor and the 1-bit minimum', title_fontsize=RC['legend.fontsize'], alignment='left',
+               handler_map={tuple: HandlerTuple(ndivide=None)})
+    f = OUT / fname
+    fig.savefig(f, dpi=220)
+    fig.savefig(f.with_suffix('.pdf'), metadata={'CreationDate': None})
+    plt.close(fig)
+    print(f'written: figures/{fname} and .pdf')
+    return lines
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     built = [d for d in C.load_designs() if d['built']]
@@ -239,6 +311,12 @@ def main():
     text += draw_collapsed_runs(checkpoints)
     text += ['# Section 5, earlier study (transformer trained with HGQ2): figure, particles, precision: mean +- standard deviation of the macro AUC over 3 seeds.']
     text += draw_earlier(C.load_earlier())
+    # the designs built with the floor and the 1-bit minimum, and the designs of the same runs' seeds without the floor
+    seeds = set(C.load_minimum())
+    without = [d for d in built if d['particles'] == 32 and (d['weights'], d['seed']) in seeds]
+    text += ['# Section 6, designs with the floor and the 1-bit minimum (minimum_designs.png, 32 particles): weights, seed, epoch: routed LUTs, '
+             'test accuracy in percent, attention, validation predictions that differ from the trained model; grey points marked "without the floor".']
+    text += draw_minimum([d for d in C.load_minimum_designs() if d['built']], without)
     (OUT / 'figure_values.txt').write_text('\n'.join(text) + '\n', encoding='utf-8')
     print('written: figures/figure_values.txt')
 

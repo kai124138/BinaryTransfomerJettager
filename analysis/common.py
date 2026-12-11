@@ -14,7 +14,11 @@ GROUPS = [(n, w) for n in PARTICLES for w in WEIGHTS]
 # Names as printed in the tables.
 LABEL = {'ordinary': 'Ordinary', 'BitLinear with beta': 'BitLinear with β', 'BitLinear without beta': 'BitLinear without β'}
 MOST_ACCURATE = ('most accurate checkpoint', 'both')
+# The two kinds of weights of the floor and 1-bit minimum runs, in table order.
+FLOOR_WEIGHTS = ('BitLinear without beta', 'ordinary')
 VALIDATION_JETS = 62000
+# A converted design counts as giving the trained model's predictions if they differ on at most this many validation jets.
+MAX_DIFFERING = 3
 # The earlier study (a transformer trained with HGQ2, before LEAF): particle counts and precisions, in table order.
 EARLIER_PARTICLES = (8, 16, 32, 64)
 PRECISIONS = ('FP32', 'W8A8', 'W1A8', 'W1A6', 'W1A4')
@@ -85,6 +89,34 @@ def load_floor():
     for v in out.values():
         v.sort(key=lambda c: c['epoch'])
     return out
+
+
+def load_minimum():
+    """{(weights, seed): [checkpoint, ...] in order of epoch} from minimum_runs.csv (the floor and the 1-bit minimum)."""
+    out = {}
+    for r in rows('minimum_runs.csv'):
+        out.setdefault((r['weights'], int(r['seed'])), []).append(dict(
+            epoch=int(r['epoch']), correct=int(r['validation_correct']), accuracy=float(r['validation_accuracy_percent']),
+            collapsed=yes(r['attention_collapsed']), restarted=yes(r['restarted']), min_bits=int(r['smallest_table_output_bits']),
+            exp_bits=int(r['exp_table_bits']), exp_integer_bits=int(r['exp_table_integer_bits'])))
+    for v in out.values():
+        v.sort(key=lambda c: c['epoch'])
+    return out
+
+
+def load_minimum_designs():
+    """All planned FPGA designs from minimum_designs.csv, in file order; measurements are None where not built."""
+    return [dict(weights=r['weights'], seed=int(r['seed']), epoch=int(r['epoch']), selection=r['selection'], built=yes(r['built']),
+                 luts=number(r['routed_luts'], int), estimate=number(r['estimated_luts']), dsps=number(r['dsps'], int),
+                 latency=number(r['latency_ns']), period=number(r['clock_period_ns']), correct=number(r['test_correct'], int),
+                 accuracy=number(r['test_accuracy_percent']), collapsed=yes(r['attention_collapsed']),
+                 differing=number(r['predictions_differing_from_trained_model'], int))
+            for r in rows('minimum_designs.csv')]
+
+
+def load_minimum_conversion():
+    """{(weights, seed): (checkpoints saved, checkpoints converted by the compiler)} from minimum_conversion.csv."""
+    return {(r['weights'], int(r['seed'])): (int(r['checkpoints_saved']), int(r['checkpoints_converted'])) for r in rows('minimum_conversion.csv')}
 
 
 def load_quantizer_check():

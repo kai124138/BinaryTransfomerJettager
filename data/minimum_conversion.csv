@@ -1,0 +1,13 @@
+weights,seed,checkpoints_saved,checkpoints_converted
+ordinary,101,12,3
+ordinary,102,11,6
+ordinary,103,16,1
+ordinary,104,9,2
+ordinary,105,12,6
+ordinary,106,15,4
+BitLinear without beta,101,7,6
+BitLinear without beta,102,11,10
+BitLinear without beta,103,6,5
+BitLinear without beta,104,15,10
+BitLinear without beta,105,9,0
+BitLinear without beta,106,10,7

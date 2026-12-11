@@ -514,3 +514,28 @@ earlier_hgq2_auc.png 8 W1A4: 0.8534 +- 0.0012
 earlier_hgq2_auc.png 16 W1A4: 0.8693 +- 0.0021
 earlier_hgq2_auc.png 32 W1A4: 0.8833 +- 0.0013
 earlier_hgq2_auc.png 64 W1A4: 0.9073 +- 0.0009
+# Section 6, designs with the floor and the 1-bit minimum (minimum_designs.png, 32 particles): weights, seed, epoch: routed LUTs, test accuracy in percent, attention, validation predictions that differ from the trained model; grey points marked "without the floor".
+minimum_designs.png 32 ordinary seed 101 epoch 1493 without the floor: 156256 78.8204 working
+minimum_designs.png 32 ordinary seed 102 epoch 935 without the floor: 305288 78.7742 working
+minimum_designs.png 32 ordinary seed 103 epoch 1975 without the floor: 133504 79.0077 working
+minimum_designs.png 32 ordinary seed 104 epoch 990 without the floor: 312194 79.2158 working
+minimum_designs.png 32 ordinary seed 105 epoch 1484 without the floor: 205667 78.9912 working
+minimum_designs.png 32 ordinary seed 106 epoch 2412 without the floor: 129296 78.8077 working
+minimum_designs.png 32 BitLinear without beta seed 101 epoch 1242 without the floor: 25465 71.8823 collapsed
+minimum_designs.png 32 BitLinear without beta seed 102 epoch 2471 without the floor: 25529 72.8565 collapsed
+minimum_designs.png 32 BitLinear without beta seed 103 epoch 971 without the floor: 38118 71.9946 collapsed
+minimum_designs.png 32 BitLinear without beta seed 104 epoch 1012 without the floor: 38041 73.2427 collapsed
+minimum_designs.png 32 BitLinear without beta seed 105 epoch 958 without the floor: 41735 71.5708 collapsed
+minimum_designs.png 32 BitLinear without beta seed 106 epoch 654 without the floor: 45382 73.4092 collapsed
+minimum_designs.png 32 BitLinear without beta seed 106 epoch 694 without the floor: 42004 72.3277 collapsed
+minimum_designs.png 32 ordinary seed 101 epoch 965: 284578 78.9646 working, 1 of 62000 predictions differ
+minimum_designs.png 32 ordinary seed 102 epoch 967: 324787 78.9662 working, 14 of 62000 predictions differ
+minimum_designs.png 32 ordinary seed 103 epoch 992: 311464 78.8227 working, 80 of 62000 predictions differ
+minimum_designs.png 32 ordinary seed 105 epoch 887: 312832 79.0208 working, 0 of 62000 predictions differ
+minimum_designs.png 32 ordinary seed 106 epoch 1447: 255682 78.9177 working, 474 of 62000 predictions differ
+minimum_designs.png 32 BitLinear without beta seed 101 epoch 486: 39501 72.3392 collapsed, 0 of 62000 predictions differ
+minimum_designs.png 32 BitLinear without beta seed 102 epoch 1481: 36490 72.9150 collapsed, 0 of 62000 predictions differ
+minimum_designs.png 32 BitLinear without beta seed 103 epoch 2983: 19065 72.4138 collapsed, 692 of 62000 predictions differ
+minimum_designs.png 32 BitLinear without beta seed 104 epoch 993: 36897 71.6331 collapsed, 0 of 62000 predictions differ
+minimum_designs.png 32 BitLinear without beta seed 106 epoch 446: 63259 73.6804 working, 0 of 62000 predictions differ
+minimum_designs.png 32 BitLinear without beta seed 106 epoch 961: 36813 73.5623 collapsed, 0 of 62000 predictions differ

@@ -52,6 +52,28 @@ SCRAMJet's floor = at least 1 fraction bit on the attention activations. 32 part
 - `restarted`: yes = the first attempt of this run was lost; the run was started again from epoch 0 with the same seed and settings, and only the second attempt is listed.
 - Other columns as in `checkpoints.csv`. No FPGA design was built from the runs with the floor.
 
+## minimum_runs.csv: one row per saved checkpoint with the floor and the 1-bit minimum (133 rows)
+
+SCRAMJet's 1-bit minimum = at least 1 bit on the outputs of the attention's six lookup tables (query, key, value, output, and the softmax's exp and 1/sum tables), trained together with the floor. 32 particles, seeds 101 to 106, ordinary weights and BitLinear without beta.
+
+- `restarted`: yes = earlier attempts of this run were lost (one for each BitLinear-without-beta run, two for ordinary seeds 104 to 106); the run was started again from epoch 0 with the same seed and settings. Lost attempts are never used.
+- `smallest_table_output_bits`: smallest bit width over every element of the six table outputs.
+- `exp_table_bits`, `exp_table_integer_bits`: bit width and integer bits of the softmax's exp table output (one element, no sign bit). At 1 bit its one non-zero output is 2^(integer bits − 1).
+- Other columns as in `checkpoints.csv`.
+
+## minimum_conversion.csv: one row per run with the floor and the 1-bit minimum (12 rows)
+
+- `checkpoints_saved`: saved checkpoints of the run, as in `minimum_runs.csv`. `checkpoints_converted`: how many of them alkaid converts; on the others it stops with an error.
+
+## minimum_designs.csv: one row per planned FPGA design with the floor and the 1-bit minimum (12 rows, 11 built)
+
+Per run, the most accurate checkpoint and the most accurate one with at most 40,000 estimated LUTs, among the checkpoints alkaid converts (in every run where any converts, the most accurate saved checkpoint is among them). Same flow as `fpga_designs.csv`.
+
+- BitLinear without beta, seed 105: no row, as alkaid converts none of its checkpoints.
+- `built`: `no` for ordinary seed 104: its checkpoint converts, but alkaid's test emulation of it stops with an error. Its measurements are empty.
+- `predictions_differing_from_trained_model`: validation jets, of 62,000, whose predicted class differs between the converted design (alkaid's emulation) and the trained model. Empty if not built.
+- Other columns as in `fpga_designs.csv`.
+
 ## quantizer_check.csv: one row per examined checkpoint (1,158 rows)
 
 All checkpoints of `checkpoints.csv` except the 37 of BitLinear without beta at 64 particles.

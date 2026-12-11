@@ -4,7 +4,9 @@
   runs and FPGA designs   how many runs were trained and how many of the planned FPGA designs were built
   accuracy                validation and test accuracy per kind of weights, with the number of collapsed runs
   AUC                     macro AUC on the test set
-  SCRAMJet's floor        collapsed runs with and without the floor on the attention activations
+  SCRAMJet's floor        collapsed runs without the floor on the attention activations, with it, and with it and the 1-bit
+                          minimum on the attention tables' outputs
+  1-bit minimum designs   the FPGA designs built with the floor and the 1-bit minimum
   collapsed designs       LUTs, DSPs, latency and test accuracy of the FPGA designs with collapsed attention
   earlier                 macro AUC of the transformer trained with HGQ2, before LEAF
 
@@ -28,7 +30,9 @@ COLLAPSE = ROOT / 'collapse.md'
 # '<!-- NAME:end -->'; it is the table of the section of tables.md with the given heading.
 PAGES = {README: (('tables', '## Accuracy'), ('auc', '## AUC'), ('earlier', '## Earlier: transformer trained with HGQ2')),
          COLLAPSE: (('collapsed-summary', '## FPGA designs with collapsed and with working attention'),
-                    ('collapsed-designs', '## Every FPGA design with collapsed attention'))}
+                    ('collapsed-designs', '## Every FPGA design with collapsed attention'),
+                    ('floor', "## SCRAMJet's floor and 1-bit minimum"),
+                    ('minimum-designs', '## FPGA designs with the floor and the 1-bit minimum'))}
 
 
 def mean_std(values, digits=2):
@@ -117,10 +121,26 @@ def auc_rows(checkpoints, designs, auc):
     return rows
 
 
-def floor_rows(floor):
-    counts = floor_counts(floor)
-    return [f"| {C.LABEL[w]} | {'{} of {}'.format(*counts[(w, False)])} | {'{} of {}'.format(*counts[(w, True)])} |"
-            for w in ('BitLinear without beta', 'ordinary')]
+def minimum_counts(minimum):
+    """Per weights: (collapsed runs, runs) with the floor and the 1-bit minimum."""
+    out = {}
+    for (w, seed), checkpoints in minimum.items():
+        c, n = out.get(w, (0, 0))
+        out[w] = (c + C.run_collapsed(checkpoints), n + 1)
+    return out
+
+
+def floor_rows(floor, minimum):
+    counts, both = floor_counts(floor), minimum_counts(minimum)
+    return [f"| {C.LABEL[w]} | {'{} of {}'.format(*counts[(w, False)])} | {'{} of {}'.format(*counts[(w, True)])} | {'{} of {}'.format(*both[w])} |"
+            for w in C.FLOOR_WEIGHTS]
+
+
+def minimum_design_rows(designs):
+    """Every built design with the floor and the 1-bit minimum, by kind of weights (floor-table order), seed and epoch."""
+    g = sorted((d for d in designs if d['built']), key=lambda d: (C.FLOOR_WEIGHTS.index(d['weights']), d['seed'], d['epoch']))
+    return [f"| {C.LABEL[d['weights']]} | {d['seed']} | {d['epoch']} | {d['luts']:,} | {d['latency']:.1f} | {d['accuracy']:.2f} | "
+            f"{'collapsed' if d['collapsed'] else 'working'} | {d['differing']:,} |" for d in g]
 
 
 def span(values, fmt):
@@ -160,6 +180,7 @@ def earlier_rows(earlier):
 def build():
     """The whole text of analysis/tables.md."""
     checkpoints, designs, auc, floor = C.load_checkpoints(), C.load_designs(), C.load_auc(), C.load_floor()
+    minimum, minimum_designs, conversion = C.load_minimum(), C.load_minimum_designs(), C.load_minimum_conversion()
     left_out = auc_stats(checkpoints, designs, auc)[1]
     not_scored = [f'{C.LABEL[w]} at {n} particles' for n, w in C.GROUPS if (n, w) not in auc_stats(checkpoints, designs, auc)[0]]
     t = ['# Result tables', '',
@@ -187,11 +208,21 @@ def build():
     t += [f'- Not scored: {x}.' for x in not_scored]
     t += ['', '| Particles | Weights | Runs | Macro AUC | Collapsed runs scored before the collapse |', '|---|---|---|---|---|']
     t += auc_rows(checkpoints, designs, auc)
-    t += ['', "## SCRAMJet's floor", '',
-          'At least 1 fraction bit on the attention activations; 32 particles, seeds 101 to 106, each trained with and without the floor. '
-          'Runs collapsed at the last saved checkpoint:', '',
-          '| Weights | Without the floor | With the floor |', '|---|---|---|']
-    t += floor_rows(floor)
+    t += ['', "## SCRAMJet's floor and 1-bit minimum", '',
+          'The floor: at least 1 fraction bit on the attention activations. The 1-bit minimum: at least 1 bit on the outputs of the '
+          "attention's lookup tables, trained together with the floor. 32 particles, seeds 101 to 106. Runs collapsed at the last saved checkpoint:", '',
+          '| Weights | Without the floor | With the floor | With the floor and the 1-bit minimum |', '|---|---|---|---|']
+    t += floor_rows(floor, minimum)
+    t += ['', '## FPGA designs with the floor and the 1-bit minimum', '',
+          "Per run, up to two designs were planned, from the checkpoints the compiler converts: the most accurate one, and the most accurate one "
+          'under 40k estimated LUTs. Last column: validation jets, of 62,000, whose predicted class differs between the converted design and the '
+          'trained model.', '']
+    t += [f"- No checkpoint converted: {C.LABEL[w]}, seed {s} ({n} saved)."
+          for (w, s), (n, k) in sorted(conversion.items(), key=lambda x: (C.FLOOR_WEIGHTS.index(x[0][0]), x[0][1])) if k == 0]
+    t += [f"- Not built: {C.LABEL[d['weights']]}, seed {d['seed']}, epoch {d['epoch']}." for d in minimum_designs if not d['built']]
+    t += ['', '| Weights | Seed | Epoch | Routed LUTs | Latency [ns] | Test accuracy [%] | Attention | Predictions differing from the trained model |',
+          '|---|---|---|---|---|---|---|---|']
+    t += minimum_design_rows(minimum_designs)
     t += ['', '## FPGA designs with collapsed and with working attention', '',
           'Built designs, by the attention of the checkpoint each was built from. Ranges over the designs.', '',
           '| Particles | Weights | Attention | Designs | Routed LUTs | DSPs | Latency [ns] | Test accuracy [%] |', '|---|---|---|---|---|---|---|---|']

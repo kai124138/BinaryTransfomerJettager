@@ -80,7 +80,7 @@ sh code/setup_leaf.sh              # fetches LEAF and applies the patch
 
 ## Status
 
-In progress. Running now: SCRAMJet's 1-bit minimum on the attention tables' outputs, and ordinary weights at an 8× size penalty. FPGA numbers are after place and route; no RTL simulation.
+In progress. Done: SCRAMJet's 1-bit minimum on the attention tables' outputs (results on [collapse.md](collapse.md#scramjets-floor-and-1-bit-minimum)). Running now: ordinary weights at an 8× size penalty. FPGA numbers are after place and route; no RTL simulation.
 
 ## References
 

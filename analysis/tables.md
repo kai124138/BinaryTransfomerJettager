@@ -48,14 +48,35 @@ Test set, the FPGA design built from each run's most accurate checkpoint. Macro 
 | 64 | BitLinear with β | 6 | 0.9535 ± 0.0018 | 1 |
 | 64 | BitLinear without β | 3 | 0.9263 ± 0.0015 | 0 |
 
-## SCRAMJet's floor
+## SCRAMJet's floor and 1-bit minimum
 
-At least 1 fraction bit on the attention activations; 32 particles, seeds 101 to 106, each trained with and without the floor. Runs collapsed at the last saved checkpoint:
+The floor: at least 1 fraction bit on the attention activations. The 1-bit minimum: at least 1 bit on the outputs of the attention's lookup tables, trained together with the floor. 32 particles, seeds 101 to 106. Runs collapsed at the last saved checkpoint:
 
-| Weights | Without the floor | With the floor |
-|---|---|---|
-| BitLinear without β | 6 of 6 | 6 of 6 |
-| Ordinary | 0 of 6 | 1 of 6 |
+| Weights | Without the floor | With the floor | With the floor and the 1-bit minimum |
+|---|---|---|---|
+| BitLinear without β | 6 of 6 | 6 of 6 | 6 of 6 |
+| Ordinary | 0 of 6 | 1 of 6 | 0 of 6 |
+
+## FPGA designs with the floor and the 1-bit minimum
+
+Per run, up to two designs were planned, from the checkpoints the compiler converts: the most accurate one, and the most accurate one under 40k estimated LUTs. Last column: validation jets, of 62,000, whose predicted class differs between the converted design and the trained model.
+
+- No checkpoint converted: BitLinear without β, seed 105 (9 saved).
+- Not built: Ordinary, seed 104, epoch 2443.
+
+| Weights | Seed | Epoch | Routed LUTs | Latency [ns] | Test accuracy [%] | Attention | Predictions differing from the trained model |
+|---|---|---|---|---|---|---|---|
+| BitLinear without β | 101 | 486 | 39,501 | 34.7 | 72.34 | collapsed | 0 |
+| BitLinear without β | 102 | 1481 | 36,490 | 32.7 | 72.92 | collapsed | 0 |
+| BitLinear without β | 103 | 2983 | 19,065 | 26.9 | 72.41 | collapsed | 692 |
+| BitLinear without β | 104 | 993 | 36,897 | 34.2 | 71.63 | collapsed | 0 |
+| BitLinear without β | 106 | 446 | 63,259 | 57.6 | 73.68 | working | 0 |
+| BitLinear without β | 106 | 961 | 36,813 | 33.5 | 73.56 | collapsed | 0 |
+| Ordinary | 101 | 965 | 284,578 | 114.2 | 78.96 | working | 1 |
+| Ordinary | 102 | 967 | 324,787 | 135.6 | 78.97 | working | 14 |
+| Ordinary | 103 | 992 | 311,464 | 115.0 | 78.82 | working | 80 |
+| Ordinary | 105 | 887 | 312,832 | 148.0 | 79.02 | working | 0 |
+| Ordinary | 106 | 1447 | 255,682 | 115.3 | 78.92 | working | 474 |
 
 ## FPGA designs with collapsed and with working attention
 

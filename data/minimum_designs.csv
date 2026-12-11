@@ -1,0 +1,13 @@
+weights,seed,epoch,selection,built,routed_luts,estimated_luts,dsps,latency_ns,clock_period_ns,test_correct,test_accuracy_percent,attention_collapsed,predictions_differing_from_trained_model
+ordinary,101,965,most accurate checkpoint,yes,284578,275747.1625,4,114.158,5.189,205308,78.96461538461539,no,1
+ordinary,102,967,most accurate checkpoint,yes,324787,312249.30937499995,10,135.608,5.896,205312,78.96615384615384,no,14
+ordinary,103,992,most accurate checkpoint,yes,311464,295514.749375,27,114.975,5.475,204939,78.82269230769231,no,80
+ordinary,104,2443,most accurate checkpoint,no,,185468.366875,,,,,,no,
+ordinary,105,887,most accurate checkpoint,yes,312832,295435.5925,80,148.038,6.729,205454,79.02076923076923,no,0
+ordinary,106,1447,most accurate checkpoint,yes,255682,246663.503125,30,115.346,5.243,205186,78.9176923076923,no,474
+BitLinear without beta,101,486,both,yes,39501,38221.646875,0,34.688,4.336,188082,72.33923076923077,yes,0
+BitLinear without beta,102,1481,both,yes,36490,33787.56875,0,32.728,4.091,189579,72.915,yes,0
+BitLinear without beta,103,2983,both,yes,19065,16666.161875,0,26.922,3.846,188276,72.41384615384615,yes,692
+BitLinear without beta,104,993,both,yes,36897,35769.13625,0,34.16,4.27,186246,71.63307692307693,yes,0
+BitLinear without beta,106,446,most accurate checkpoint,yes,63259,64207.2775,0,57.577,4.429,191569,73.68038461538461,no,0
+BitLinear without beta,106,961,most accurate checkpoint under 40k estimated LUTs,yes,36813,34492.653125,0,33.528,4.191,191262,73.5623076923077,yes,0

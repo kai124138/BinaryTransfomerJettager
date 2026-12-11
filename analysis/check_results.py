@@ -41,6 +41,9 @@ auc = C.load_auc()
 floor = C.load_floor()
 quantizers = C.load_quantizer_check()
 control = C.load_positive_control()
+minimum = C.load_minimum()
+minimum_designs = C.load_minimum_designs()
+conversion = C.load_minimum_conversion()
 stats = T.accuracy_stats(checkpoints, designs)
 
 
@@ -279,9 +282,9 @@ expect('checkpoints with a virtual element: 97 of 1,158', (sum(q['virtual'] for 
 
 # ---------------------------------------------------------------------------------------------------------------------
 title("SCRAMJet's floor (32 particles, seeds 101 to 106)")
-EXPECTED = ['| BitLinear without β | 6 of 6 | 6 of 6 |', '| Ordinary | 0 of 6 | 1 of 6 |']
-for name, row, expected in zip(('BitLinear without β', 'Ordinary'), T.floor_rows(floor), EXPECTED):
-    expect(f'floor table, {name} (collapsed runs without / with the floor)', row, expected)
+EXPECTED = ['| BitLinear without β | 6 of 6 | 6 of 6 | 6 of 6 |', '| Ordinary | 0 of 6 | 1 of 6 | 0 of 6 |']
+for name, row, expected in zip(('BitLinear without β', 'Ordinary'), T.floor_rows(floor, minimum), EXPECTED):
+    expect(f'floor table, {name} (collapsed runs without the floor / with it / with it and the 1-bit minimum)', row, expected)
 check('floor comparison: 6 runs with and 6 without the floor for each of the two kinds of weights, seeds 101 to 106',
       sorted(floor) == sorted((w, s, f) for w in (ORD, NOBETA) for s in range(101, 107) for f in (False, True)), f'{len(floor)} runs')
 with_floor = [c['collapsed'] for (w, s, f), v in floor.items() if w == NOBETA and f for c in v]
@@ -291,6 +294,84 @@ expect('ordinary weights with the floor: validation accuracy within 0.25 points 
        (f'{min(change):+.2f}', f'{max(change):+.2f}', max(abs(x) for x in change) < 0.25), ('-0.24', '+0.02', True))
 expect('runs that are a second attempt: BitLinear without beta with the floor, seeds 101 to 103',
        sorted(k for k, v in floor.items() if v[0]['restarted']), [(NOBETA, s, True) for s in (101, 102, 103)])
+
+# ---------------------------------------------------------------------------------------------------------------------
+title("SCRAMJet's floor and 1-bit minimum (32 particles, seeds 101 to 106)")
+min_ck = [c for v in minimum.values() for c in v]
+check('minimum_runs.csv: 6 runs of each of the two kinds of weights, seeds 101 to 106; validation accuracy = correct jets / 62,000 in every row',
+      sorted(minimum) == sorted((w, s) for w in C.FLOOR_WEIGHTS for s in range(101, 107))
+      and all(c['accuracy'] == c['correct'] / (C.VALIDATION_JETS / 100) for c in min_ck), f'{len(minimum)} runs, {len(min_ck)} checkpoints')
+expect('runs that are a restart (earlier attempts lost): every BitLinear-without-beta run, ordinary seeds 104 to 106',
+       sorted(k for k, v in minimum.items() if all(c['restarted'] for c in v)),
+       sorted([(NOBETA, s) for s in range(101, 107)] + [(ORD, s) for s in (104, 105, 106)]))
+check('the restarted flag is the same in every checkpoint of a run', all(len({c['restarted'] for c in v}) == 1 for v in minimum.values()))
+check('minimum_conversion.csv lists the same runs, with the number of checkpoints of minimum_runs.csv',
+      sorted(conversion) == sorted(minimum) and all(conversion[k][0] == len(v) for k, v in minimum.items()), f'{len(conversion)} runs')
+by_epoch_min = {k + (c['epoch'],): c for k, v in minimum.items() for c in v}
+check('every design in minimum_designs.csv is a saved checkpoint, with the same collapsed flag',
+      all(by_epoch_min[(d['weights'], d['seed'], d['epoch'])]['collapsed'] == d['collapsed'] for d in minimum_designs), f'{len(minimum_designs)} designs')
+min_built = [d for d in minimum_designs if d['built']]
+check('test accuracy = correct test jets / 260,000 in every built design of minimum_designs.csv',
+      all(d['accuracy'] == 100 * d['correct'] / C.TEST_JETS for d in min_built), f'{len(min_built)} designs')
+picked = {(d['weights'], d['seed']): d['epoch'] for d in minimum_designs if d['selection'] in C.MOST_ACCURATE}
+check("every run with a converted checkpoint has one design from its most accurate saved checkpoint; the run without one has no design",
+      sorted(picked) == sorted(k for k in minimum if conversion[k][1] > 0) and len(picked) == sum(d['selection'] in C.MOST_ACCURATE for d in minimum_designs)
+      and all(C.most_accurate(minimum[k])['epoch'] == e for k, e in picked.items())
+      and all(sum(c['correct'] == C.most_accurate(minimum[k])['correct'] for c in minimum[k]) == 1 for k in picked), f'{len(picked)} runs')
+counts = T.minimum_counts(minimum)
+expect('collapsed runs with the floor and the 1-bit minimum: BitLinear without beta 6 of 6, ordinary 0 of 6',
+       (counts[NOBETA], counts[ORD]), ((6, 6), (0, 6)))
+expect('counting runs collapsed at their last two saved checkpoints gives the same two counts',
+       tuple(sum(all(c['collapsed'] for c in minimum[(w, s)][-2:]) for s in range(101, 107)) for w in (NOBETA, ORD)), (6, 0))
+ck_nob, ck_ord = [c for k, v in minimum.items() if k[0] == NOBETA for c in v], [c for k, v in minimum.items() if k[0] == ORD for c in v]
+expect('attention collapsed in 57 of 58 saved BitLinear-without-beta checkpoints and in 0 of 75 with ordinary weights',
+       (sum(c['collapsed'] for c in ck_nob), len(ck_nob), sum(c['collapsed'] for c in ck_ord), len(ck_ord)), (57, 58, 0, 75))
+expect('the one BitLinear-without-beta checkpoint with working attention (seed, epoch)',
+       [k[1:] for k, c in by_epoch_min.items() if k[0] == NOBETA and not c['collapsed']], [(106, 446)])
+expect('the minimum holds: the smallest table-output width is 1 bit in all 133 checkpoints',
+       (len(min_ck), sorted({c['min_bits'] for c in min_ck})), (133, [1]))
+exp_collapsed = [c for c in ck_nob if c['collapsed']]
+expect('collapsed BitLinear-without-beta checkpoints: exp table at 1 bit, integer bits 0 down to -69',
+       (sorted({c['exp_bits'] for c in exp_collapsed}), max(c['exp_integer_bits'] for c in exp_collapsed), min(c['exp_integer_bits'] for c in exp_collapsed)),
+       ([1], 0, -69))
+expect("so the exp table's one non-zero output, 2^(integer bits - bits), is between 2^-1 and 2^-70 there (exponents)",
+       (max(c['exp_integer_bits'] - c['exp_bits'] for c in exp_collapsed), min(c['exp_integer_bits'] - c['exp_bits'] for c in exp_collapsed)), (-1, -70))
+expect('checkpoints the compiler converts: 38 of 58 with BitLinear without beta, 22 of 75 with ordinary weights',
+       tuple(sum(conversion[(w, s)][i] for s in range(101, 107)) for w in (NOBETA, ORD) for i in (1, 0)), (38, 58, 22, 75))
+expect('runs with no converted checkpoint (weights, seed, saved checkpoints)', [k + (v[0],) for k, v in sorted(conversion.items()) if v[1] == 0],
+       [(NOBETA, 105, 9)])
+expect('planned designs 12, built 11: BitLinear without beta 6 of 6 (from 5 runs), ordinary 5 of 6',
+       (len(minimum_designs), len(min_built), sum(d['built'] for d in minimum_designs if d['weights'] == NOBETA),
+        sum(d['weights'] == NOBETA for d in minimum_designs), len({d['seed'] for d in minimum_designs if d['weights'] == NOBETA}),
+        sum(d['built'] for d in minimum_designs if d['weights'] == ORD), sum(d['weights'] == ORD for d in minimum_designs)), (12, 11, 6, 6, 5, 5, 6))
+expect('the design not built (weights, seed, epoch)', [(d['weights'], d['seed'], d['epoch']) for d in minimum_designs if not d['built']], [(ORD, 104, 2443)])
+expect('BitLinear-without-beta designs with working attention: 1 of 6 (seed, epoch, routed LUTs, latency, test accuracy)',
+       ([(d['seed'], d['epoch'], d['luts'], d['latency'], f"{d['accuracy']:.2f}") for d in min_built if d['weights'] == NOBETA and not d['collapsed']],
+        sum(d['weights'] == NOBETA for d in min_built)), ([(106, 446, 63259, 57.577, '73.68')], 6))
+close = [d for d in min_built if d['differing'] <= C.MAX_DIFFERING]
+expect('built designs whose predictions differ from the trained model on at most 3 of 62,000 validation jets: 7 of 11; BitLinear without beta '
+       '5 of 6, ordinary 2 of 5', (len(close), len(min_built), sum(d['weights'] == NOBETA for d in close), sum(d['weights'] == NOBETA for d in min_built),
+                                   sum(d['weights'] == ORD for d in close), sum(d['weights'] == ORD for d in min_built)), (7, 11, 5, 6, 2, 5))
+far = [d['differing'] for d in min_built if d['differing'] > C.MAX_DIFFERING]
+expect('the other built designs: differing predictions (number of designs, fewest, most)', (len(far), min(far), max(far)), (4, 14, 692))
+med = {w: st.median(C.most_accurate(minimum[(w, s)])['accuracy'] for s in range(101, 107)) for w in (NOBETA, ORD)}
+expect('validation accuracy of the most accurate checkpoint, median over the 6 runs [%]: BitLinear without beta, ordinary',
+       (f'{med[NOBETA]:.2f}', f'{med[ORD]:.2f}'), ('72.42', '79.36'))
+EXPECTED = ['| BitLinear without β | 101 | 486 | 39,501 | 34.7 | 72.34 | collapsed | 0 |',
+            '| BitLinear without β | 102 | 1481 | 36,490 | 32.7 | 72.92 | collapsed | 0 |',
+            '| BitLinear without β | 103 | 2983 | 19,065 | 26.9 | 72.41 | collapsed | 692 |',
+            '| BitLinear without β | 104 | 993 | 36,897 | 34.2 | 71.63 | collapsed | 0 |',
+            '| BitLinear without β | 106 | 446 | 63,259 | 57.6 | 73.68 | working | 0 |',
+            '| BitLinear without β | 106 | 961 | 36,813 | 33.5 | 73.56 | collapsed | 0 |',
+            '| Ordinary | 101 | 965 | 284,578 | 114.2 | 78.96 | working | 1 |',
+            '| Ordinary | 102 | 967 | 324,787 | 135.6 | 78.97 | working | 14 |',
+            '| Ordinary | 103 | 992 | 311,464 | 115.0 | 78.82 | working | 80 |',
+            '| Ordinary | 105 | 887 | 312,832 | 148.0 | 79.02 | working | 0 |',
+            '| Ordinary | 106 | 1447 | 255,682 | 115.3 | 78.92 | working | 474 |']
+got = T.minimum_design_rows(minimum_designs)
+expect('table of the designs with the floor and the 1-bit minimum has 11 rows', len(got), len(EXPECTED))
+for row, expected in zip(got, EXPECTED):
+    expect('designs with the floor and the 1-bit minimum, ' + ', '.join(c.strip() for c in expected.split('|')[1:4]), row, expected)
 
 # ---------------------------------------------------------------------------------------------------------------------
 title('Positive control (training mode vs inference mode on the 62,000 validation jets)')
