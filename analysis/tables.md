@@ -129,6 +129,15 @@ Checkpoint: the most accurate one of its run, the most accurate one under 40k es
 | 64 | BitLinear without β | 101 | 1929 | most accurate | 43,958 | 0 | 33.6 | 4.20 | 75.70 |
 | 64 | BitLinear without β | 102 | 1107 | most accurate | 51,234 | 0 | 33.5 | 4.19 | 74.58 |
 
+## 8× size penalty: the comparison with these designs added
+
+32 particles. Ordinary weights trained with the size penalty multiplied by 8 (seeds 101 to 106), added to the ordinary-weight designs; the BitLinear designs are those of the standard size penalty. A pair = a BitLinear design (with or without β) and an ordinary-weight design with at least as many routed LUTs, or at least as much latency. An exception = a pair in which the BitLinear design is not less accurate (equal test accuracy counts as an exception). The last three columns count the BitLinear-with-β designs that have an ordinary-weight design with the same or fewer routed LUTs, and those less accurate than the most accurate and than the least accurate of those.
+
+| Ordinary-weight designs | Pairs by routed LUTs | Exceptions | Pairs by latency | Exceptions | BitLinear-with-β designs with one of the same size or smaller | Below the most accurate of those | Below the least accurate of those |
+|---|---|---|---|---|---|---|---|
+| Standard size penalty | 1,590 | 0 | 1,567 | 0 | 32 of 39 | 32 | 31 |
+| Standard and 8× size penalty | 1,734 (144 with an 8× design) | 9 | 1,760 (193 with an 8× design) | 15 | 39 of 39 | 39 | 6 |
+
 ## Earlier: transformer trained with HGQ2
 
 Before LEAF. Macro AUC on the 260,000 test jets, mean ± standard deviation over 3 seeds. FP32 = floating point; W8A8 = 8-bit weights and activations; W1A8, W1A6, W1A4 = binary weights with 8-, 6- and 4-bit activations.

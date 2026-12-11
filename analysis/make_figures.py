@@ -16,11 +16,14 @@
                                      floor and 1-bit minimum; in grey the designs of the same seeds without the floor; a
                                      black x where the design's predictions differ from the trained model on more than 3
                                      of the 62,000 validation jets
+  penalty8x.png|pdf                  32 particles: test accuracy vs routed LUTs (left, log x) and vs latency (right) of the
+                                     designs of accuracy_vs_luts and, in green, of ordinary weights trained at an 8x size
+                                     penalty; a dashed Pareto line per series; no published points
   figure_values.txt                  the Pareto fronts, the published points, every plotted point, the bars, the
-                                     earlier study's points and the points of minimum_designs, as text
+                                     earlier study's points and the points of minimum_designs and penalty8x, as text
 
 Left panel 32 particles, right panel 64 (first four). Open marker = collapsed attention at that design or checkpoint
-(first three and minimum_designs).
+(first three, minimum_designs and penalty8x).
 
 usage:  python analysis/make_figures.py
 Needs matplotlib and mplhep (versions in requirements.txt).
@@ -55,7 +58,7 @@ RC = {'font.size': 15, 'axes.labelsize': 16, 'xtick.labelsize': 14, 'ytick.label
       'axes.linewidth': 1.3, 'xtick.major.size': 7, 'xtick.minor.size': 3.5, 'ytick.major.size': 7,
       'ytick.minor.size': 3.5, 'xtick.major.width': 1.2, 'ytick.major.width': 1.2}
 SIZE = dict(head=15, s=42, s_star=280, s_pub=130, mlw=1.3, plw=1.5, ms=8, ms_tri=9, ms_star=14, ms_d=8, ms_p=10, mew=1.5, llw=1.5,
-            s_x=110, ms_x=10)
+            s_x=110, ms_x=10, s_8x=60, ms_8x=9)
 LUT_XLIM, LUT_XTICKS, YLIM = (1.5e4, 5e5), [2e4, 5e4, 1e5, 2e5, 5e5], {32: (71.0, 80.0), 64: (71.0, 81.5)}
 
 
@@ -260,6 +263,64 @@ def draw_minimum(designs, without, fname='minimum_designs.png'):
     return lines
 
 
+# the designs of ordinary weights trained at an 8x size penalty: (legend text, colour, marker)
+PENALTY8X_STYLE = ('Ordinary weights, 8× size penalty', '#009E73', 'X')
+
+
+def draw_penalty8x(built, extra, fname='penalty8x.png'):
+    """32 particles, test accuracy against routed LUTs (left, log x) and against latency (right): the built designs of
+    accuracy_vs_luts (same colours and markers) and the built designs of ordinary weights trained at an 8x size penalty, with a
+    dashed line through the Pareto designs of each series; open marker = collapsed attention. No published points. Returns the
+    text lines describing the Pareto fronts and the points."""
+    plt.style.use(hep.style.CMS)
+    plt.rcParams.update(RC)
+    z = SIZE
+    fig, axes = plt.subplots(1, 2, figsize=(W_IN, H_IN))
+    series = [(w, STYLE[w], [d for d in built if (d['particles'], d['weights']) == (32, w)]) for w in C.WEIGHTS]
+    series.append(('ordinary, 8x size penalty', PENALTY8X_STYLE, [d for d in extra if d['built']]))
+    fronts, points = [], []
+    for ax, (cost, xlabel) in zip(axes, (('luts', 'Routed LUTs'), ('latency', 'Latency [ns]'))):
+        panel = f"{fname} {'routed LUTs' if cost == 'luts' else 'latency'} 32"
+        for name, (lab, col, mk), ds in series:
+            pts = [(d[cost], d['accuracy'], d['collapsed']) for d in ds]
+            for x, y, collapsed in pts:
+                ax.scatter(x, y, marker=mk, s=z['s_8x'] if mk == PENALTY8X_STYLE[2] else z['s'], color='white' if collapsed else col,
+                           edgecolors=col, linewidths=z['mlw'], zorder=4 if mk == PENALTY8X_STYLE[2] else 3)
+                points.append(f"{panel} {name}: {x!r} {y:.4f} {'collapsed' if collapsed else 'working'}")
+            fr = C.pareto(pts)
+            ax.plot([p[0] for p in fr], [p[1] for p in fr], ls='--', lw=z['plw'], color=col, zorder=2)
+            fronts.append(f'{panel} {name}: {len(pts)} points; Pareto '
+                          + ', '.join(f'{p[0]:.0f}:{p[1]:.2f}{"(collapsed)" if p[2] else ""}' for p in fr))
+        if cost == 'luts':
+            ax.set_xscale('log')
+            ax.set_xlim(1e4, 5e5)   # wider than accuracy_vs_luts: the smallest 8x design has 15,029 routed LUTs
+            ax.xaxis.set_major_locator(FixedLocator([1e4, 2e4, 5e4, 1e5, 2e5, 5e5]))
+            ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f'{v / 1000:.0f}k' if v >= 1000 else f'{v:.0f}'))
+            ax.xaxis.set_minor_formatter(NullFormatter())
+        else:
+            ax.set_xlim(20, 165)
+        ax.set_ylim(*YLIM[32])
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel('Test accuracy [%]')
+        hep.label.exp_label(exp=HEADER, llabel='Test', rlabel='32 particles', loc=0, fontsize=z['head'], ax=ax)
+    lab8, col8, mk8 = PENALTY8X_STYLE
+    h = [plt.Line2D([], [], marker='o', ls='--', color=STYLE['ordinary'][1], markersize=z['ms'], lw=z['llw'], label='Ordinary weights'),
+         plt.Line2D([], [], marker=mk8, ls='--', color=col8, markersize=z['ms_8x'], lw=z['llw'], label=lab8),
+         plt.Line2D([], [], marker='s', ls='--', color=STYLE['BitLinear with beta'][1], markersize=z['ms'], lw=z['llw'], label='BitLinear with β'),
+         plt.Line2D([], [], marker='^', ls='--', color=STYLE['BitLinear without beta'][1], markerfacecolor='white', markeredgewidth=z['mew'],
+                    markersize=z['ms_tri'], lw=z['llw'], label='BitLinear without β (all collapsed)'),
+         plt.Line2D([], [], marker='o', ls='', color='#777777', markerfacecolor='white', markeredgewidth=z['mew'], markersize=z['ms'],
+                    label='open: attention collapsed')]
+    fig.legend(handles=h, loc='lower center', ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.005), columnspacing=1.2, handletextpad=0.4)
+    f = OUT / fname
+    fig.tight_layout(rect=(0, 0.13, 1, 1), w_pad=2.0)
+    fig.savefig(f, dpi=220)
+    fig.savefig(f.with_suffix('.pdf'), metadata={'CreationDate': None})
+    plt.close(fig)
+    print(f'written: figures/{fname} and .pdf')
+    return fronts + points
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     built = [d for d in C.load_designs() if d['built']]
@@ -317,6 +378,10 @@ def main():
     text += ['# Section 6, designs with the floor and the 1-bit minimum (minimum_designs.png, 32 particles): weights, seed, epoch: routed LUTs, '
              'test accuracy in percent, attention, validation predictions that differ from the trained model; grey points marked "without the floor".']
     text += draw_minimum([d for d in C.load_minimum_designs() if d['built']], without)
+    text += ['# Section 7, ordinary weights at an 8x size penalty (penalty8x.png, 32 particles): figure, panel (routed LUTs or latency), '
+             'particles, series: first the Pareto fronts (number of plotted points; the front as x:accuracy, with (collapsed) where attention '
+             'is collapsed), then every plotted point (x, test accuracy in percent, attention). The series "ordinary" is the standard size penalty.']
+    text += draw_penalty8x(built, C.load_penalty8x_designs())
     (OUT / 'figure_values.txt').write_text('\n'.join(text) + '\n', encoding='utf-8')
     print('written: figures/figure_values.txt')
 

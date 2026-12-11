@@ -4,9 +4,10 @@ In some runs the attention block ends up giving the same output for every jet (a
 
 ![Runs with attention collapsed](figures/collapsed_runs.png)
 
-- Collapsed designs are fast: 28–41 ns, against 36–156 ns with working attention.
+- Collapsed designs are fast: 28–41 ns, against 36–156 ns with working attention (standard size penalty).
 - In 244 of 252 collapsed checkpoints the quantizers at the query, key and value inputs can only output 0. With working attention: 0 of 906.
 - At 64 particles, ordinary and with β trained on different GPU models.
+- With ordinary weights at an 8× size penalty, attention collapsed in 6 of 6 runs by the last saved checkpoint (0 of 6 at the standard penalty, same seeds).
 - Cause: not known.
 
 ## On the FPGA

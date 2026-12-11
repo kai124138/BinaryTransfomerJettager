@@ -8,7 +8,9 @@
                           minimum on the attention tables' outputs
   1-bit minimum designs   the FPGA designs built with the floor and the 1-bit minimum
   collapsed designs       LUTs, DSPs, latency and test accuracy of the FPGA designs with collapsed attention
-  earlier                 macro AUC of the transformer trained with HGQ2, before LEAF
+  8x size penalty         at 32 particles, BitLinear designs against ordinary-weight designs of at least the same size or latency,
+                          without and with the designs of ordinary weights trained at an 8x size penalty
+  earlier                macro AUC of the transformer trained with HGQ2, before LEAF
 
 usage:  python analysis/make_tables.py            print the tables
         python analysis/make_tables.py --write    also write them to analysis/tables.md, and some of them into README.md and collapse.md
@@ -173,6 +175,40 @@ def collapsed_design_rows(designs):
             f"{d['dsps']} | {d['latency']:.1f} | {d['period']:.2f} | {d['accuracy']:.2f} |" for d in g]
 
 
+def comparison(designs, extra=()):
+    """32 particles, built designs; `extra` = more ordinary-weight designs (the 8x size penalty). Every BitLinear design (with and
+    without beta) against every ordinary-weight design with at least as many routed LUTs, or as much latency: the pairs, those with
+    an extra design, and the exceptions (the BitLinear design is not less accurate; equal numbers of correct test jets count as an
+    exception). Then the with-beta designs that have an ordinary-weight design with the same or fewer routed LUTs, and how many of
+    them are less accurate than the most accurate and than the least accurate of those."""
+    built = [d for d in designs if d['built'] and d['particles'] == 32]
+    ordinary = [(d, False) for d in built if d['weights'] == 'ordinary'] + [(d, True) for d in extra if d['built']]
+    bitlinear = [d for d in built if d['weights'] != 'ordinary']
+    out = {}
+    for cost in ('luts', 'latency'):
+        pairs = [(b, o, new) for b in bitlinear for o, new in ordinary if o[cost] >= b[cost]]
+        out[cost] = (len(pairs), sum(new for _, _, new in pairs), sum(b['correct'] >= o['correct'] for b, o, _ in pairs))
+    beta = [d for d in built if d['weights'] == 'BitLinear with beta']
+    compared = [(b, [o for o, _ in ordinary if o['luts'] <= b['luts']]) for b in beta]
+    compared = [(b, c) for b, c in compared if c]
+    out['other way'] = (len(compared), len(beta), sum(b['correct'] < max(o['correct'] for o in c) for b, c in compared),
+                        sum(b['correct'] < min(o['correct'] for o in c) for b, c in compared))
+    return out
+
+
+def penalty8x_rows(designs, penalty8x_designs):
+    rows = []
+    for name, extra in (('Standard size penalty', ()), ('Standard and 8× size penalty', penalty8x_designs)):
+        c = comparison(designs, extra)
+
+        def pairs(cost):
+            n, new, _ = c[cost]
+            return f'{n:,}' + (f' ({new:,} with an 8× design)' if extra else '')
+        have, total, best, least = c['other way']
+        rows.append(f"| {name} | {pairs('luts')} | {c['luts'][2]} | {pairs('latency')} | {c['latency'][2]} | {have} of {total} | {best} | {least} |")
+    return rows
+
+
 def earlier_rows(earlier):
     return [f'| {n} | ' + ' | '.join(mean_std(earlier[(n, p)], 4) for p in C.PRECISIONS) + ' |' for n in C.EARLIER_PARTICLES]
 
@@ -232,6 +268,16 @@ def build():
           '| Particles | Weights | Seed | Epoch | Checkpoint | Routed LUTs | DSPs | Latency [ns] | Clock [ns] | Test accuracy [%] |',
           '|---|---|---|---|---|---|---|---|---|---|']
     t += collapsed_design_rows(designs)
+    t += ['', '## 8× size penalty: the comparison with these designs added', '',
+          '32 particles. Ordinary weights trained with the size penalty multiplied by 8 (seeds 101 to 106), added to the ordinary-weight '
+          'designs; the BitLinear designs are those of the standard size penalty. A pair = a BitLinear design (with or without β) and an '
+          'ordinary-weight design with at least as many routed LUTs, or at least as much latency. An exception = a pair in which the '
+          'BitLinear design is not less accurate (equal test accuracy counts as an exception). The last three columns count the BitLinear-'
+          'with-β designs that have an ordinary-weight design with the same or fewer routed LUTs, and those less accurate than the most '
+          'accurate and than the least accurate of those.', '',
+          '| Ordinary-weight designs | Pairs by routed LUTs | Exceptions | Pairs by latency | Exceptions | BitLinear-with-β designs with one of the '
+          'same size or smaller | Below the most accurate of those | Below the least accurate of those |', '|---|---|---|---|---|---|---|---|']
+    t += penalty8x_rows(designs, C.load_penalty8x_designs())
     t += ['', '## Earlier: transformer trained with HGQ2', '',
           'Before LEAF. Macro AUC on the 260,000 test jets, mean ± standard deviation over 3 seeds. FP32 = floating point; W8A8 = 8-bit '
           'weights and activations; W1A8, W1A6, W1A4 = binary weights with 8-, 6- and 4-bit activations.', '',

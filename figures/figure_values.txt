@@ -539,3 +539,212 @@ minimum_designs.png 32 BitLinear without beta seed 103 epoch 2983: 19065 72.4138
 minimum_designs.png 32 BitLinear without beta seed 104 epoch 993: 36897 71.6331 collapsed, 0 of 62000 predictions differ
 minimum_designs.png 32 BitLinear without beta seed 106 epoch 446: 63259 73.6804 working, 0 of 62000 predictions differ
 minimum_designs.png 32 BitLinear without beta seed 106 epoch 961: 36813 73.5623 collapsed, 0 of 62000 predictions differ
+# Section 7, ordinary weights at an 8x size penalty (penalty8x.png, 32 particles): figure, panel (routed LUTs or latency), particles, series: first the Pareto fronts (number of plotted points; the front as x:accuracy, with (collapsed) where attention is collapsed), then every plotted point (x, test accuracy in percent, attention). The series "ordinary" is the standard size penalty.
+penalty8x.png routed LUTs 32 ordinary: 41 points; Pareto 38350:78.44(collapsed), 42580:78.44, 66673:79.00, 133504:79.01, 152430:79.09, 179780:79.12, 300653:79.16, 312194:79.22
+penalty8x.png routed LUTs 32 BitLinear with beta: 39 points; Pareto 19787:75.93, 26049:77.23(collapsed), 26692:77.73(collapsed), 39389:77.83, 40002:77.89(collapsed), 60800:78.08, 98294:78.23, 104846:78.41, 153203:78.43, 181117:78.60
+penalty8x.png routed LUTs 32 BitLinear without beta: 10 points; Pareto 22541:72.83(collapsed), 25529:72.86(collapsed), 38041:73.24(collapsed), 45382:73.41(collapsed)
+penalty8x.png routed LUTs 32 ordinary, 8x size penalty: 10 points; Pareto 15029:78.00(collapsed), 26938:78.29, 34331:78.30, 89062:78.47
+penalty8x.png latency 32 ordinary: 41 points; Pareto 40:78.44(collapsed), 51:78.44, 62:79.00, 86:79.01, 90:79.09, 104:79.12, 127:79.16, 129:79.22
+penalty8x.png latency 32 BitLinear with beta: 39 points; Pareto 31:77.23(collapsed), 33:77.73(collapsed), 34:77.78(collapsed), 39:77.89(collapsed), 65:78.08, 77:78.23, 79:78.41, 95:78.60
+penalty8x.png latency 32 BitLinear without beta: 10 points; Pareto 28:72.83(collapsed), 33:72.86(collapsed), 35:73.24(collapsed), 37:73.41(collapsed)
+penalty8x.png latency 32 ordinary, 8x size penalty: 10 points; Pareto 26:78.00(collapsed), 52:78.29, 55:78.30, 74:78.47
+penalty8x.png routed LUTs 32 ordinary: 156256 78.8204 working
+penalty8x.png routed LUTs 32 ordinary: 305288 78.7742 working
+penalty8x.png routed LUTs 32 ordinary: 133504 79.0077 working
+penalty8x.png routed LUTs 32 ordinary: 312194 79.2158 working
+penalty8x.png routed LUTs 32 ordinary: 205667 78.9912 working
+penalty8x.png routed LUTs 32 ordinary: 129296 78.8077 working
+penalty8x.png routed LUTs 32 ordinary: 305220 78.9254 working
+penalty8x.png routed LUTs 32 ordinary: 179780 79.1231 working
+penalty8x.png routed LUTs 32 ordinary: 88292 78.9088 working
+penalty8x.png routed LUTs 32 ordinary: 259967 78.8496 working
+penalty8x.png routed LUTs 32 ordinary: 148258 78.7712 working
+penalty8x.png routed LUTs 32 ordinary: 152430 79.0938 working
+penalty8x.png routed LUTs 32 ordinary: 322908 79.0212 working
+penalty8x.png routed LUTs 32 ordinary: 160692 78.9804 working
+penalty8x.png routed LUTs 32 ordinary: 102518 78.7946 working
+penalty8x.png routed LUTs 32 ordinary: 206475 79.0854 working
+penalty8x.png routed LUTs 32 ordinary: 66673 78.9969 working
+penalty8x.png routed LUTs 32 ordinary: 167662 79.0712 working
+penalty8x.png routed LUTs 32 ordinary: 297734 78.6685 working
+penalty8x.png routed LUTs 32 ordinary: 38350 78.4412 collapsed
+penalty8x.png routed LUTs 32 ordinary: 240168 78.8531 working
+penalty8x.png routed LUTs 32 ordinary: 176093 78.9646 working
+penalty8x.png routed LUTs 32 ordinary: 204114 78.8246 working
+penalty8x.png routed LUTs 32 ordinary: 72857 78.5927 working
+penalty8x.png routed LUTs 32 ordinary: 166451 78.8758 working
+penalty8x.png routed LUTs 32 ordinary: 188326 78.9258 working
+penalty8x.png routed LUTs 32 ordinary: 234405 79.0973 working
+penalty8x.png routed LUTs 32 ordinary: 171724 78.9377 working
+penalty8x.png routed LUTs 32 ordinary: 160506 78.9992 working
+penalty8x.png routed LUTs 32 ordinary: 303049 79.0869 working
+penalty8x.png routed LUTs 32 ordinary: 291233 78.9504 working
+penalty8x.png routed LUTs 32 ordinary: 195602 78.8496 working
+penalty8x.png routed LUTs 32 ordinary: 247153 79.0077 working
+penalty8x.png routed LUTs 32 ordinary: 187794 79.0612 working
+penalty8x.png routed LUTs 32 ordinary: 282433 78.8542 working
+penalty8x.png routed LUTs 32 ordinary: 191825 78.8523 working
+penalty8x.png routed LUTs 32 ordinary: 42580 78.4427 working
+penalty8x.png routed LUTs 32 ordinary: 300653 79.1615 working
+penalty8x.png routed LUTs 32 ordinary: 113981 78.9462 working
+penalty8x.png routed LUTs 32 ordinary: 125540 78.9392 working
+penalty8x.png routed LUTs 32 ordinary: 160717 78.9008 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 352324 78.2650 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 169859 78.1188 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 60800 78.0812 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 26049 77.2269 collapsed
+penalty8x.png routed LUTs 32 BitLinear with beta: 98294 78.2315 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 39389 77.8331 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 162248 78.0654 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 46094 77.8765 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 26692 77.7338 collapsed
+penalty8x.png routed LUTs 32 BitLinear with beta: 133664 78.2508 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 19787 75.9327 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 184323 78.0285 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 120921 78.2804 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 36457 77.7315 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 186351 78.1546 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 151256 78.0081 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 181354 78.4262 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 222035 78.2542 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 40002 77.8904 collapsed
+penalty8x.png routed LUTs 32 BitLinear with beta: 97019 78.0342 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 29322 75.3050 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 143306 77.7419 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 168244 78.2631 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 132246 78.2458 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 36843 76.3069 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 159812 77.7681 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 41777 77.6838 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 138963 78.0619 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 131489 78.0262 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 33395 77.5392 collapsed
+penalty8x.png routed LUTs 32 BitLinear with beta: 165787 78.2800 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 160318 78.0027 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 104846 78.4077 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 153203 78.4285 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 113251 78.2842 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 245832 78.4104 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 212610 77.7827 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 181117 78.5965 working
+penalty8x.png routed LUTs 32 BitLinear with beta: 39710 77.7769 collapsed
+penalty8x.png routed LUTs 32 BitLinear without beta: 25465 71.8823 collapsed
+penalty8x.png routed LUTs 32 BitLinear without beta: 25529 72.8565 collapsed
+penalty8x.png routed LUTs 32 BitLinear without beta: 38118 71.9946 collapsed
+penalty8x.png routed LUTs 32 BitLinear without beta: 38041 73.2427 collapsed
+penalty8x.png routed LUTs 32 BitLinear without beta: 41735 71.5708 collapsed
+penalty8x.png routed LUTs 32 BitLinear without beta: 45382 73.4092 collapsed
+penalty8x.png routed LUTs 32 BitLinear without beta: 42004 72.3277 collapsed
+penalty8x.png routed LUTs 32 BitLinear without beta: 38175 71.9704 collapsed
+penalty8x.png routed LUTs 32 BitLinear without beta: 22541 72.8281 collapsed
+penalty8x.png routed LUTs 32 BitLinear without beta: 50639 72.2296 collapsed
+penalty8x.png routed LUTs 32 ordinary, 8x size penalty: 60266 78.0723 working
+penalty8x.png routed LUTs 32 ordinary, 8x size penalty: 40032 77.8312 working
+penalty8x.png routed LUTs 32 ordinary, 8x size penalty: 26938 78.2900 working
+penalty8x.png routed LUTs 32 ordinary, 8x size penalty: 34331 78.3012 working
+penalty8x.png routed LUTs 32 ordinary, 8x size penalty: 65687 78.1892 working
+penalty8x.png routed LUTs 32 ordinary, 8x size penalty: 32322 77.9888 working
+penalty8x.png routed LUTs 32 ordinary, 8x size penalty: 135053 78.2308 working
+penalty8x.png routed LUTs 32 ordinary, 8x size penalty: 36269 77.5738 working
+penalty8x.png routed LUTs 32 ordinary, 8x size penalty: 89062 78.4719 working
+penalty8x.png routed LUTs 32 ordinary, 8x size penalty: 15029 77.9958 collapsed
+penalty8x.png latency 32 ordinary: 94.212 78.8204 working
+penalty8x.png latency 32 ordinary: 120.01 78.7742 working
+penalty8x.png latency 32 ordinary: 85.536 79.0077 working
+penalty8x.png latency 32 ordinary: 129.448 79.2158 working
+penalty8x.png latency 32 ordinary: 97.204 78.9912 working
+penalty8x.png latency 32 ordinary: 95.8 78.8077 working
+penalty8x.png latency 32 ordinary: 111.88 78.9254 working
+penalty8x.png latency 32 ordinary: 103.95 79.1231 working
+penalty8x.png latency 32 ordinary: 78.096 78.9088 working
+penalty8x.png latency 32 ordinary: 118.545 78.8496 working
+penalty8x.png latency 32 ordinary: 93.8 78.7712 working
+penalty8x.png latency 32 ordinary: 89.658 79.0938 working
+penalty8x.png latency 32 ordinary: 135.19 79.0212 working
+penalty8x.png latency 32 ordinary: 90.288 78.9804 working
+penalty8x.png latency 32 ordinary: 79.747 78.7946 working
+penalty8x.png latency 32 ordinary: 106.092 79.0854 working
+penalty8x.png latency 32 ordinary: 61.95 78.9969 working
+penalty8x.png latency 32 ordinary: 92.84 79.0712 working
+penalty8x.png latency 32 ordinary: 128.772 78.6685 working
+penalty8x.png latency 32 ordinary: 39.753 78.4412 collapsed
+penalty8x.png latency 32 ordinary: 108.28 78.8531 working
+penalty8x.png latency 32 ordinary: 97.793 78.9646 working
+penalty8x.png latency 32 ordinary: 97.671 78.8246 working
+penalty8x.png latency 32 ordinary: 73.456 78.5927 working
+penalty8x.png latency 32 ordinary: 93.6 78.8758 working
+penalty8x.png latency 32 ordinary: 96.264 78.9258 working
+penalty8x.png latency 32 ordinary: 112.176 79.0973 working
+penalty8x.png latency 32 ordinary: 95.912 78.9377 working
+penalty8x.png latency 32 ordinary: 92.112 78.9992 working
+penalty8x.png latency 32 ordinary: 115.632 79.0869 working
+penalty8x.png latency 32 ordinary: 118.778 78.9504 working
+penalty8x.png latency 32 ordinary: 105.273 78.8496 working
+penalty8x.png latency 32 ordinary: 115.17 79.0077 working
+penalty8x.png latency 32 ordinary: 98.857 79.0612 working
+penalty8x.png latency 32 ordinary: 113.54 78.8542 working
+penalty8x.png latency 32 ordinary: 96.387 78.8523 working
+penalty8x.png latency 32 ordinary: 51.108 78.4427 working
+penalty8x.png latency 32 ordinary: 127.328 79.1615 working
+penalty8x.png latency 32 ordinary: 85.766 78.9462 working
+penalty8x.png latency 32 ordinary: 90.12 78.9392 working
+penalty8x.png latency 32 ordinary: 104.58 78.9008 working
+penalty8x.png latency 32 BitLinear with beta: 133.749 78.2650 working
+penalty8x.png latency 32 BitLinear with beta: 101.137 78.1188 working
+penalty8x.png latency 32 BitLinear with beta: 65.282 78.0812 working
+penalty8x.png latency 32 BitLinear with beta: 31.312 77.2269 collapsed
+penalty8x.png latency 32 BitLinear with beta: 76.88 78.2315 working
+penalty8x.png latency 32 BitLinear with beta: 55.614 77.8331 working
+penalty8x.png latency 32 BitLinear with beta: 104.899 78.0654 working
+penalty8x.png latency 32 BitLinear with beta: 59.01 77.8765 working
+penalty8x.png latency 32 BitLinear with beta: 33.024 77.7338 collapsed
+penalty8x.png latency 32 BitLinear with beta: 83.113 78.2508 working
+penalty8x.png latency 32 BitLinear with beta: 35.832 75.9327 working
+penalty8x.png latency 32 BitLinear with beta: 99.504 78.0285 working
+penalty8x.png latency 32 BitLinear with beta: 93.186 78.2804 working
+penalty8x.png latency 32 BitLinear with beta: 57.603 77.7315 working
+penalty8x.png latency 32 BitLinear with beta: 93.16 78.1546 working
+penalty8x.png latency 32 BitLinear with beta: 90.406 78.0081 working
+penalty8x.png latency 32 BitLinear with beta: 106.571 78.4262 working
+penalty8x.png latency 32 BitLinear with beta: 102.042 78.2542 working
+penalty8x.png latency 32 BitLinear with beta: 39.105 77.8904 collapsed
+penalty8x.png latency 32 BitLinear with beta: 81.495 78.0342 working
+penalty8x.png latency 32 BitLinear with beta: 56.16 75.3050 working
+penalty8x.png latency 32 BitLinear with beta: 85.36 77.7419 working
+penalty8x.png latency 32 BitLinear with beta: 101.12 78.2631 working
+penalty8x.png latency 32 BitLinear with beta: 81.504 78.2458 working
+penalty8x.png latency 32 BitLinear with beta: 55.302 76.3069 working
+penalty8x.png latency 32 BitLinear with beta: 94.962 77.7681 working
+penalty8x.png latency 32 BitLinear with beta: 54.99 77.6838 working
+penalty8x.png latency 32 BitLinear with beta: 81.856 78.0619 working
+penalty8x.png latency 32 BitLinear with beta: 86.513 78.0262 working
+penalty8x.png latency 32 BitLinear with beta: 34.992 77.5392 collapsed
+penalty8x.png latency 32 BitLinear with beta: 94.373 78.2800 working
+penalty8x.png latency 32 BitLinear with beta: 97.907 78.0027 working
+penalty8x.png latency 32 BitLinear with beta: 78.576 78.4077 working
+penalty8x.png latency 32 BitLinear with beta: 97.071 78.4285 working
+penalty8x.png latency 32 BitLinear with beta: 93.87 78.2842 working
+penalty8x.png latency 32 BitLinear with beta: 101.574 78.4104 working
+penalty8x.png latency 32 BitLinear with beta: 98.568 77.7827 working
+penalty8x.png latency 32 BitLinear with beta: 94.928 78.5965 working
+penalty8x.png latency 32 BitLinear with beta: 34.088 77.7769 collapsed
+penalty8x.png latency 32 BitLinear without beta: 31.312 71.8823 collapsed
+penalty8x.png latency 32 BitLinear without beta: 32.704 72.8565 collapsed
+penalty8x.png latency 32 BitLinear without beta: 35.512 71.9946 collapsed
+penalty8x.png latency 32 BitLinear without beta: 34.896 73.2427 collapsed
+penalty8x.png latency 32 BitLinear without beta: 36.801 71.5708 collapsed
+penalty8x.png latency 32 BitLinear without beta: 36.63 73.4092 collapsed
+penalty8x.png latency 32 BitLinear without beta: 38.781 72.3277 collapsed
+penalty8x.png latency 32 BitLinear without beta: 37.224 71.9704 collapsed
+penalty8x.png latency 32 BitLinear without beta: 27.923 72.8281 collapsed
+penalty8x.png latency 32 BitLinear without beta: 38.124 72.2296 collapsed
+penalty8x.png latency 32 ordinary, 8x size penalty: 72.64 78.0723 working
+penalty8x.png latency 32 ordinary, 8x size penalty: 62.85 77.8312 working
+penalty8x.png latency 32 ordinary, 8x size penalty: 51.786 78.2900 working
+penalty8x.png latency 32 ordinary, 8x size penalty: 54.796 78.3012 working
+penalty8x.png latency 32 ordinary, 8x size penalty: 68.928 78.1892 working
+penalty8x.png latency 32 ordinary, 8x size penalty: 54.73 77.9888 working
+penalty8x.png latency 32 ordinary, 8x size penalty: 92.862 78.2308 working
+penalty8x.png latency 32 ordinary, 8x size penalty: 59.55 77.5738 working
+penalty8x.png latency 32 ordinary, 8x size penalty: 74.358 78.4719 working
+penalty8x.png latency 32 ordinary, 8x size penalty: 26.152 77.9958 collapsed

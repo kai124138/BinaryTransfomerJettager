@@ -44,6 +44,8 @@ control = C.load_positive_control()
 minimum = C.load_minimum()
 minimum_designs = C.load_minimum_designs()
 conversion = C.load_minimum_conversion()
+penalty8x = C.load_penalty8x()
+penalty8x_designs = C.load_penalty8x_designs()
 stats = T.accuracy_stats(checkpoints, designs)
 
 
@@ -164,7 +166,7 @@ check('at 64 particles all 6 ordinary runs trained on an A100-SXM4 and all 6 wit
 check('a GPU model is recorded for every run at 32 particles', all(runs[k]['gpu'] for k in runs if k[0] == 32))
 
 # ---------------------------------------------------------------------------------------------------------------------
-title('FPGA designs: accuracy at a given size and latency')
+title('FPGA designs: accuracy at a given size and latency (standard size penalty)')
 for n in C.PARTICLES:
     ordinary, bitlinear = of(n, ORD), of(n, BETA) + of(n, NOBETA)
     for cost, name in (('luts', 'routed LUTs'), ('latency', 'latency')):
@@ -414,6 +416,57 @@ EARLIER = {8: '0.8864 ± 0.0005 | 0.8862 ± 0.0009 | 0.8712 ± 0.0016 | 0.8689 �
            64: '0.9486 ± 0.0012 | 0.9448 ± 0.0011 | 0.9121 ± 0.0116 | 0.9136 ± 0.0061 | 0.9073 ± 0.0009'}
 for n, row in zip(C.EARLIER_PARTICLES, T.earlier_rows(earlier)):
     expect(f'earlier table, {n} particles (FP32, W8A8, W1A8, W1A6, W1A4)', row, f'| {n} | {EARLIER[n]} |')
+
+# ---------------------------------------------------------------------------------------------------------------------
+title('Ordinary weights at an 8× size penalty (32 particles, seeds 101 to 106)')
+ck8 = [c for v in penalty8x.values() for c in v]
+check('penalty8x_checkpoints.csv: 6 runs, seeds 101 to 106; validation accuracy = correct jets / 62,000 in every row; every checkpoint has a LUT estimate',
+      sorted(penalty8x) == list(range(101, 107)) and all(c['accuracy'] == c['correct'] / (C.VALIDATION_JETS / 100) for c in ck8)
+      and all(c['luts'] is not None for c in ck8), f'{len(penalty8x)} runs, {len(ck8)} checkpoints')
+by_epoch8 = {(s, c['epoch']): c for s, v in penalty8x.items() for c in v}
+check('every design in penalty8x_designs.csv is a saved checkpoint, with the same collapsed flag and the same estimated LUTs',
+      all((by_epoch8[(d['seed'], d['epoch'])]['collapsed'], by_epoch8[(d['seed'], d['epoch'])]['luts']) == (d['collapsed'], d['estimate'])
+          for d in penalty8x_designs), f'{len(penalty8x_designs)} designs')
+built8 = [d for d in penalty8x_designs if d['built']]
+check('test accuracy = correct test jets / 260,000 in every built design of penalty8x_designs.csv',
+      all(d['accuracy'] == 100 * d['correct'] / C.TEST_JETS for d in built8), f'{len(built8)} designs')
+chosen8 = {}
+for s, v in penalty8x.items():
+    small = [c for c in v if c['luts'] <= 40000]
+    first, second = C.most_accurate(v)['epoch'], C.most_accurate(small)['epoch'] if small else None
+    chosen8[s] = {first: 'both'} if first == second else {first: 'most accurate checkpoint'}
+    if second is not None and second != first:
+        chosen8[s][second] = 'most accurate checkpoint under 40k estimated LUTs'
+planned8 = {}
+for d in penalty8x_designs:
+    planned8.setdefault(d['seed'], {})[d['epoch']] = d['selection']
+check("the planned designs are each run's most accurate checkpoint and its most accurate one with at most 40,000 estimated LUTs",
+      planned8 == chosen8, f'{len(planned8)} runs, {len(penalty8x_designs)} designs')
+expect('designs: 10 planned, 10 built; routed LUTs 15,029–135,053; latency 26.2–92.9 ns; test accuracy 77.57–78.47 %',
+       (len(penalty8x_designs), len(built8), T.span([d['luts'] for d in built8], ',d'), T.span([d['latency'] for d in built8], '.1f'),
+        T.span([d['accuracy'] for d in built8], '.2f')), (10, 10, '15,029–135,053', '26.2–92.9', '77.57–78.47'))
+smallest_ordinary = min(d['luts'] for d in of(32, ORD))
+below = [d for d in built8 if d['luts'] < smallest_ordinary]
+expect('designs below 38,350 routed LUTs (the smallest ordinary-weight design at the standard size penalty): 5, 4 of them with working attention',
+       (smallest_ordinary, len(below), sum(not d['collapsed'] for d in below)), (38350, 5, 4))
+expect('built designs from checkpoints with working attention: 9 of 10', (sum(not d['collapsed'] for d in built8), len(built8)), (9, 10))
+same_seeds = [C.run_collapsed(checkpoints[(32, ORD, s)]) for s in range(101, 107)]
+expect('collapsed runs (attention collapsed at the last saved checkpoint): 6 of 6; the same seeds at the standard size penalty: 0 of 6',
+       (sum(C.run_collapsed(v) for v in penalty8x.values()), len(penalty8x), sum(same_seeds), len(same_seeds)), (6, 6, 0, 6))
+before8, after8 = T.comparison(designs), T.comparison(designs, penalty8x_designs)
+expect('the comparison at the standard size penalty, counted again: 1,590 pairs by routed LUTs, 1,567 by latency, no exception; '
+       'with-beta designs with an ordinary-weight design of the same size or smaller 32 of 39, 32 below the most accurate, 31 below the least',
+       (before8['luts'], before8['latency'], before8['other way']), ((1590, 0, 0), (1567, 0, 0), (32, 39, 32, 31)))
+expect('with the 8× designs added, by routed LUTs: 1,734 pairs (144 with an 8× design), 9 exceptions', after8['luts'], (1734, 144, 9))
+expect('with the 8× designs added, by latency: 1,760 pairs (193 with an 8× design), 15 exceptions', after8['latency'], (1760, 193, 15))
+expect('with the 8× designs added, counted the other way: 39 of 39 with-beta designs have an ordinary-weight design of the same size or smaller; '
+       '39 are below the most accurate of those, 6 below the least accurate', after8['other way'], (39, 39, 39, 6))
+EXPECTED = ['| Standard size penalty | 1,590 | 0 | 1,567 | 0 | 32 of 39 | 32 | 31 |',
+            '| Standard and 8× size penalty | 1,734 (144 with an 8× design) | 9 | 1,760 (193 with an 8× design) | 15 | 39 of 39 | 39 | 6 |']
+got = T.penalty8x_rows(designs, penalty8x_designs)
+expect('8× table has 2 rows', len(got), len(EXPECTED))
+for row, expected in zip(got, EXPECTED):
+    expect('8× table, ' + expected.split('|')[1].strip(), row, expected)
 
 # ---------------------------------------------------------------------------------------------------------------------
 title('Files')

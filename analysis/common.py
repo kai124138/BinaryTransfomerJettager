@@ -119,6 +119,28 @@ def load_minimum_conversion():
     return {(r['weights'], int(r['seed'])): (int(r['checkpoints_saved']), int(r['checkpoints_converted'])) for r in rows('minimum_conversion.csv')}
 
 
+def load_penalty8x():
+    """{seed: [checkpoint, ...] in order of epoch} from penalty8x_checkpoints.csv (ordinary weights, 8x size penalty, 32 particles)."""
+    out = {}
+    for r in rows('penalty8x_checkpoints.csv'):
+        out.setdefault(int(r['seed']), []).append(dict(
+            epoch=int(r['epoch']), correct=int(r['validation_correct']), accuracy=float(r['validation_accuracy_percent']),
+            luts=number(r['estimated_luts']), collapsed=yes(r['attention_collapsed'])))
+    for v in out.values():
+        v.sort(key=lambda c: c['epoch'])
+    return out
+
+
+def load_penalty8x_designs():
+    """All planned FPGA designs from penalty8x_designs.csv, in file order, in the form of load_designs() (32 particles, ordinary
+    weights); measurements are None where not built."""
+    return [dict(particles=32, weights='ordinary', seed=int(r['seed']), epoch=int(r['epoch']), selection=r['selection'], built=yes(r['built']),
+                 luts=number(r['routed_luts'], int), estimate=number(r['estimated_luts']), dsps=number(r['dsps'], int),
+                 latency=number(r['latency_ns']), period=number(r['clock_period_ns']), correct=number(r['test_correct'], int),
+                 accuracy=number(r['test_accuracy_percent']), collapsed=yes(r['attention_collapsed']))
+            for r in rows('penalty8x_designs.csv')]
+
+
 def load_quantizer_check():
     return [dict(particles=int(r['particles']), weights=r['weights'], seed=int(r['seed']), epoch=int(r['epoch']),
                  collapsed=yes(r['attention_collapsed']), all_zero=yes(r['qkv_inputs_all_zero']), virtual=yes(r['has_virtual_element']))

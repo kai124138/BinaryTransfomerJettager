@@ -74,6 +74,20 @@ Per run, the most accurate checkpoint and the most accurate one with at most 40,
 - `predictions_differing_from_trained_model`: validation jets, of 62,000, whose predicted class differs between the converted design (alkaid's emulation) and the trained model. Empty if not built.
 - Other columns as in `fpga_designs.csv`.
 
+## penalty8x_checkpoints.csv: one row per saved checkpoint at the 8× size penalty (94 rows)
+
+Ordinary weights, 32 particles, seeds 101 to 106, trained with the size penalty (the weight of the EBOPs cost term in the loss, set by LEAF's schedule) multiplied by 8 at every epoch; the rest of the recipe as in the ordinary-weight runs of `checkpoints.csv`. There is no `particles` or `weights` column: every row is 32 particles, ordinary weights.
+
+- `estimated_luts`: alkaid converts every checkpoint of these runs, so no cell is empty.
+- Other columns as in `checkpoints.csv`.
+
+## penalty8x_designs.csv: one row per planned FPGA design at the 8× size penalty (10 rows, all built)
+
+Picks and flow as in `fpga_designs.csv`. No `particles` or `weights` column, as in `penalty8x_checkpoints.csv`.
+
+- Columns as in `fpga_designs.csv`.
+- Two builds (seeds 103 and 106) were started a second time after the first attempt stopped for reasons outside the build (no result was produced); only the second attempts exist.
+
 ## quantizer_check.csv: one row per examined checkpoint (1,158 rows)
 
 All checkpoints of `checkpoints.csv` except the 37 of BitLinear without beta at 64 particles.
