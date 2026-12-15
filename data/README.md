@@ -36,6 +36,7 @@ Per run, up to two checkpoints were built: the most accurate one, and the most a
 - `clock_period_ns`: clock period achieved. `latency_ns`: latency of the whole design (pipeline stages × clock period).
 - `test_correct`: correctly classified test jets, of 260,000.
 - `test_accuracy_percent`: test accuracy, exactly `test_correct` / 260,000 × 100.
+- `predictions_differing_from_trained_model`: the conversion test. Validation jets, of 62,000, whose predicted class differs between the converted design (alkaid's emulation) and the trained model; a design passes with at most 3. Empty if not built.
 
 ## auc.csv: one row per scored design or checkpoint (191 rows)
 

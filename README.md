@@ -26,13 +26,14 @@ Collapsed = the attention block gives the same output for every jet. More on tha
 - **Weights:** ordinary = LEAF as released; with β = β·sign(w), β trained; without β = sign(w)
 - **Data:** hls4ml LHC jets, pT, η, φ per particle, 32 or 64 particles
 - **FPGA:** alkaid (latency cutoff 4), Vivado 2023.2, XCU250
+- **Conversion test** (converted design against trained model, 62,000 validation jets, pass = at most 3 predictions differ): 106 of 110 designs pass at the standard size penalty, 9 of 10 at 8×, 7 of 11 with SCRAMJet's 1-bit minimum
 
 ## 8× size penalty
 
 ![Test accuracy against routed LUTs and latency, with ordinary weights at an 8× size penalty](figures/penalty8x.png)
 
-- **Run:** ordinary weights with the size penalty multiplied by 8, seeds 101–106, 32 particles. BitLinear was not run at 8×; its designs here are the standard-penalty ones.
-- **Designs:** 10, 15,029–135,053 routed LUTs, 77.57–78.47 % test; 5 below 38,350 LUTs (the smallest ordinary-weight design at the standard penalty), 4 of them with working attention.
+- **Run:** ordinary weights with the size penalty multiplied by 8, seeds 101–106, 32 particles. The BitLinear designs here are the standard-penalty ones.
+- **Designs:** 10, 15,029–135,053 routed LUTs, 77.57–78.47 % test; 5 below 38,350 LUTs (the smallest ordinary-weight design at the standard penalty), 4 of them with working attention. The 15,029-LUT design (collapsed attention) fails the conversion test: 5 of 62,000 predictions differ.
 - **Comparison:** with these designs added, 9 of 1,734 LUT pairs and 15 of 1,760 latency pairs are exceptions. Counted the other way, every BitLinear-with-β design has an ordinary-weight design of the same size or smaller that is more accurate, 39 of 39.
 - **Attention:** collapsed at the last saved checkpoint in 6 of 6 runs (0 of 6 at the standard penalty, same seeds).
 
@@ -89,7 +90,7 @@ sh code/setup_leaf.sh              # fetches LEAF and applies the patch
 
 ## Status
 
-Nothing running. Done: SCRAMJet's 1-bit minimum on the attention tables' outputs (results on [collapse.md](collapse.md#scramjets-floor-and-1-bit-minimum)) and ordinary weights at an 8× size penalty. FPGA numbers are after place and route; no RTL simulation.
+Running: BitLinear with β at an 8× size penalty. Done: SCRAMJet's 1-bit minimum on the attention tables' outputs (results on [collapse.md](collapse.md#scramjets-floor-and-1-bit-minimum)), AUC without β at 64 particles, ordinary weights at an 8× size penalty, and the conversion test on every built design. FPGA numbers are after place and route; no RTL simulation.
 
 ## References
 

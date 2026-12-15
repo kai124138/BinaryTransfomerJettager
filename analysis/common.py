@@ -17,7 +17,7 @@ MOST_ACCURATE = ('most accurate checkpoint', 'both')
 # The two kinds of weights of the floor and 1-bit minimum runs, in table order.
 FLOOR_WEIGHTS = ('BitLinear without beta', 'ordinary')
 VALIDATION_JETS = 62000
-# A converted design counts as giving the trained model's predictions if they differ on at most this many validation jets.
+# The conversion test: a converted design passes (gives the trained model's predictions) if they differ on at most this many validation jets.
 MAX_DIFFERING = 3
 # The earlier study (a transformer trained with HGQ2, before LEAF): particle counts and precisions, in table order.
 EARLIER_PARTICLES = (8, 16, 32, 64)
@@ -69,7 +69,8 @@ def load_designs():
             particles=int(r['particles']), weights=r['weights'], seed=int(r['seed']), epoch=int(r['epoch']), selection=r['selection'],
             built=yes(r['built']), luts=number(r['routed_luts'], int), estimate=number(r['estimated_luts']), dsps=number(r['dsps'], int),
             latency=number(r['latency_ns']), period=number(r['clock_period_ns']), correct=number(r['test_correct'], int),
-            accuracy=number(r['test_accuracy_percent']), collapsed=yes(r['attention_collapsed'])))
+            accuracy=number(r['test_accuracy_percent']), collapsed=yes(r['attention_collapsed']),
+            differing=number(r['predictions_differing_from_trained_model'], int)))
     return out
 
 
@@ -137,7 +138,8 @@ def load_penalty8x_designs():
     return [dict(particles=32, weights='ordinary', seed=int(r['seed']), epoch=int(r['epoch']), selection=r['selection'], built=yes(r['built']),
                  luts=number(r['routed_luts'], int), estimate=number(r['estimated_luts']), dsps=number(r['dsps'], int),
                  latency=number(r['latency_ns']), period=number(r['clock_period_ns']), correct=number(r['test_correct'], int),
-                 accuracy=number(r['test_accuracy_percent']), collapsed=yes(r['attention_collapsed']))
+                 accuracy=number(r['test_accuracy_percent']), collapsed=yes(r['attention_collapsed']),
+                 differing=number(r['predictions_differing_from_trained_model'], int))
             for r in rows('penalty8x_designs.csv')]
 
 

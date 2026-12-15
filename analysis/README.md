@@ -21,7 +21,7 @@ Rules the scripts apply:
 - A run is collapsed if attention is collapsed at its last saved checkpoint.
 - A Pareto front keeps the points that no other point beats with the same or a smaller cost (LUTs or latency).
 - Spread over runs is mean ± standard deviation.
-- `minimum_designs` marks a design as differing from the trained model if more than 3 of its 62,000 validation predictions differ.
+- A design passes the conversion test if at most 3 of its 62,000 validation predictions differ from the trained model's; `minimum_designs` marks the ones that do not.
 - In the comparison with the 8× designs, a pair is a BitLinear design and an ordinary-weight design with at least as many routed LUTs (or as much latency); it is an exception if the BitLinear design has as many correct test jets or more.
 
 The figures were made with Python 3.12 and the package versions in `requirements.txt`.

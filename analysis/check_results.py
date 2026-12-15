@@ -469,6 +469,29 @@ for row, expected in zip(got, EXPECTED):
     expect('8× table, ' + expected.split('|')[1].strip(), row, expected)
 
 # ---------------------------------------------------------------------------------------------------------------------
+title('Conversion test (converted design against trained model, 62,000 validation jets; pass = at most 3 predictions differ)')
+check('fpga_designs.csv and penalty8x_designs.csv: every built design has a conversion test, the design not built has none',
+      all((d['differing'] is not None) == d['built'] for d in designs + penalty8x_designs), f'{len(built) + len(built8)} built designs')
+passed = {g: (sum(d['differing'] <= C.MAX_DIFFERING for d in of(*g)), len(of(*g))) for g in C.GROUPS}
+expect('standard size penalty, designs that pass (32 particles: ordinary, with beta, without beta; then 64 particles)',
+       [passed[g] for g in C.GROUPS], [(38, 41), (39, 39), (10, 10), (7, 7), (7, 8), (5, 5)])
+expect('standard size penalty: 106 of 110 built designs pass', (sum(p for p, _ in passed.values()), len(built)), (106, 110))
+expect('the four that fail (particles, weights, seed, epoch, predictions differing), all with working attention',
+       [(d['particles'], d['weights'], d['seed'], d['epoch'], d['differing'], d['collapsed']) for d in built if d['differing'] > C.MAX_DIFFERING],
+       [(32, ORD, 105, 1484, 15, False), (32, ORD, 109, 2432, 6, False), (32, ORD, 117, 2991, 5, False), (64, BETA, 102, 488, 5, False)])
+expect('designs that pass with exactly 3 differing predictions (particles, weights, seed, epoch)',
+       [(d['particles'], d['weights'], d['seed'], d['epoch']) for d in built if d['differing'] == C.MAX_DIFFERING], [(32, NOBETA, 106, 694)])
+expect('8× size penalty: 9 of 10 built designs pass', (sum(d['differing'] <= C.MAX_DIFFERING for d in built8), len(built8)), (9, 10))
+fail8 = [d for d in built8 if d['differing'] > C.MAX_DIFFERING]
+expect('8× size penalty: the one that fails (seed, epoch, routed LUTs, collapsed attention, predictions differing)',
+       [(d['seed'], d['epoch'], d['luts'], d['collapsed'], d['differing']) for d in fail8], [(106, 1978, 15029, True, 5)])
+check('8× size penalty: it is the smallest design and the only one with collapsed attention',
+      fail8 and fail8[0]['luts'] == min(d['luts'] for d in built8) and [d for d in built8 if d['collapsed']] == fail8)
+expect('every built design in data/ has a conversion test: 110 at the standard size penalty, 10 at 8×, 11 with the floor and the 1-bit minimum',
+       (sum(d['differing'] is not None for d in built), sum(d['differing'] is not None for d in built8),
+        sum(d['differing'] is not None for d in min_built)), (110, 10, 11))
+
+# ---------------------------------------------------------------------------------------------------------------------
 title('Files')
 check('analysis/tables.md is up to date (python analysis/make_tables.py --write)',
       T.OUTPUT.exists() and T.OUTPUT.read_text(encoding='utf-8') == T.build())
