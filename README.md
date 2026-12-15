@@ -34,7 +34,7 @@ Collapsed = the attention block gives the same output for every jet. More on tha
 
 - **Run:** ordinary weights with the size penalty multiplied by 8, seeds 101–106, 32 particles. The BitLinear designs here are the standard-penalty ones.
 - **Designs:** 10, 15,029–135,053 routed LUTs, 77.57–78.47 % test; 5 below 38,350 LUTs (the smallest ordinary-weight design at the standard penalty), 4 of them with working attention. The 15,029-LUT design (collapsed attention) fails the conversion test: 5 of 62,000 predictions differ.
-- **Comparison:** with these designs added, 9 of 1,734 LUT pairs and 15 of 1,760 latency pairs are exceptions. Counted the other way, every BitLinear-with-β design has an ordinary-weight design of the same size or smaller that is more accurate, 39 of 39.
+- **Comparison:** with these designs added, 9 of 1,734 LUT pairs and 15 of 1,760 latency pairs are exceptions. Counted the other way, every BitLinear-with-β design has an ordinary-weight design of the same size or smaller that is more accurate, 39 of 39 (36 of 39 counting only the 8× designs that pass the conversion test).
 - **Attention:** collapsed at the last saved checkpoint in 6 of 6 runs (0 of 6 at the standard penalty, same seeds).
 
 ## AUC

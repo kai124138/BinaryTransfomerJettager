@@ -461,6 +461,9 @@ expect('with the 8× designs added, by routed LUTs: 1,734 pairs (144 with an 8×
 expect('with the 8× designs added, by latency: 1,760 pairs (193 with an 8× design), 15 exceptions', after8['latency'], (1760, 193, 15))
 expect('with the 8× designs added, counted the other way: 39 of 39 with-beta designs have an ordinary-weight design of the same size or smaller; '
        '39 are below the most accurate of those, 6 below the least accurate', after8['other way'], (39, 39, 39, 6))
+passing8 = T.comparison(designs, [d for d in penalty8x_designs if d['built'] and d['differing'] <= C.MAX_DIFFERING])
+expect('the same, counting only the 8× designs that pass the conversion test: 36 of 39; 36 below the most accurate of those, 3 below the least accurate',
+       passing8['other way'], (36, 39, 36, 3))
 EXPECTED = ['| Standard size penalty | 1,590 | 0 | 1,567 | 0 | 32 of 39 | 32 | 31 |',
             '| Standard and 8× size penalty | 1,734 (144 with an 8× design) | 9 | 1,760 (193 with an 8× design) | 15 | 39 of 39 | 39 | 6 |']
 got = T.penalty8x_rows(designs, penalty8x_designs)
